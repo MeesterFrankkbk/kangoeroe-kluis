@@ -284,9 +284,11 @@ function toonHome() {
   const tabs = el('div', { class: 'vaktabs' },
     Object.entries(VAKKEN).map(([k, v]) => el('button', { 'data-vak': k, class: S.vak === k ? 'aan' : '', onclick: () => { S.vak = k; opslag.set('kk_vak', k); toonHome(); } }, `${v.icoon} ${v.naam}`)),
     el('button', { 'data-vak': 'paspoort', class: S.vak === 'paspoort' ? 'aan' : '', onclick: () => { S.vak = 'paspoort'; toonHome(); } }, '🛂 Mijn paspoort'),
-    S.online ? el('button', { 'data-vak': 'toetsen', class: S.vak === 'toetsen' ? 'aan' : '', onclick: () => { S.vak = 'toetsen'; toonHome(); laadToetsen(); } }, '🗒️ Toetsen', el('span', { class: 'teller', style: open ? '' : 'display:none' }, String(open || ''))) : null);
+    S.online ? el('button', { 'data-vak': 'toetsen', class: S.vak === 'toetsen' ? 'aan' : '', onclick: () => { S.vak = 'toetsen'; toonHome(); laadToetsen(); } }, '🗒️ Toetsen', el('span', { class: 'teller', style: open ? '' : 'display:none' }, String(open || ''))) : null,
+    S.online ? el('button', { 'data-vak': 'quiz', class: S.vak === 'quiz' ? 'aan' : '', onclick: () => { S.vak = 'quiz'; toonHome(); } }, '🎤 Quiz') : null);
   if (S.vak === 'paspoort') { toon(el('div', { class: 'home-kop' }, el('h1', {}, 'Mijn Kangoeroe-paspoort')), tabs, el('div', { id: 'pp' }, el('p', { class: 'laden' }, 'Even laden…'))); toonPaspoort(); return; }
   if (S.vak === 'toetsen') { toon(el('div', { class: 'home-kop' }, el('h1', {}, 'Toetsen')), tabs, toetsLijst()); return; }
+  if (S.vak === 'quiz') { toon(el('div', { class: 'home-kop' }, el('h1', {}, '🎤 Quiz')), tabs, quizTabInhoud()); return; }
   const spellen = SPELLEN.filter(s => s.vak === S.vak);
   const raster = el('div', { class: 'raster' }, spellen.map(s => {
     const best = besteNiveau(s);

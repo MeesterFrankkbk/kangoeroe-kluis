@@ -35,9 +35,15 @@ Belangrijk: **upload het zip-bestand niet zelf** naar GitHub en gebruik **geen N
 13. Ga naar **Leerlingen & codes** en plak je leerlingen uit Excel: kolommen *klas, naam, voornaam* en eventueel *code*. Zonder code maakt de app er een. Klik **Bewaar** en druk de aanmeldkaartjes af.
 14. Leerlingen surfen naar `https://<jouw-site>.netlify.app`.
 
-### Later iets aanpassen (bv. een nieuwe versie)
-Tip vooraf: klik in de leerkrachtomgeving bij **Eigen inhoud → Reservekopie → Download reservekopie**. Zo heb je al je eigen teksten ook op je computer.
-Pak de nieuwe zip uit. Open je repository op GitHub → **Add file → Upload files** → sleep opnieuw de volledige inhoud van de map erin (bestaande bestanden worden overschreven, nieuwe toegevoegd) → **Commit changes**. Netlify zet de nieuwe versie zelf online. Leerlingen, resultaten, eigen inhoud en toetsen blijven bewaard.
+### Later iets aanpassen (bv. een nieuwe versie) — zonder gegevens te verliezen
+De gegevens van je leerlingen staan **niet** in de bestanden op GitHub. Ze staan in de opslag van je Netlify-site (Netlify Blobs). Een nieuwe versie vervangt alleen de app, niet die opslag. Zo doe je het veilig:
+1. **Back-up:** leerkrachtomgeving → **Leerlingen & codes → 🛟 Back-up downloaden**. Bewaar het bestand (bv. in OneDrive).
+2. Pak de nieuwe zip uit. Open **je bestaande** repository op GitHub → **Add file → Upload files** → sleep de volledige inhoud van de map erin (bestaande bestanden worden overschreven, nieuwe toegevoegd) → **Commit changes**.
+3. Netlify zet de nieuwe versie zelf online, op **dezelfde** site. Maak dus nooit een nieuwe Netlify-site aan: die heeft een eigen, lege opslag.
+4. Kijk na een paar minuten even in de leerkrachtomgeving of alles er nog staat.
+
+Is er toch iets verdwenen? Kies **Leerlingen & codes → ⬆ Back-up terugzetten**. Terugzetten wist nooit iets en overschrijft niets: alleen wat ontbreekt, komt terug.
+De **Reservekopie** bij Eigen inhoud bestaat nog. Die bevat alleen je eigen inhoud. De volledige back-up bevat alles.
 
 ## Kangoeroe-paspoort
 Het paspoort volgt een leerling 3 schooljaren lang:
@@ -49,6 +55,30 @@ Het paspoort volgt een leerling 3 schooljaren lang:
 
 Leerlingen vullen dit in via het tabblad **🛂 Mijn paspoort**. Jij ziet het paspoort onderaan bij elke leerling in het overzicht en schrijft daar feedback bij de reflecties.
 Afdrukken doe je via **Leerlingen & codes → Kangoeroe-paspoorten afdrukken**. De afdruk is gemaakt voor zwart-wit: dikke lijnen, behaalde medailles met een dikke rand. Kies in het afdrukvenster: A4, marges Standaard, schaal 100 %, koptekst en voettekst uit. Het medailleblad schaalt zichzelf naar één A4, ook als er onderdelen bijkomen. Vink *alleen de jaarbladen* aan om bij de start van een nieuw schooljaar enkel de jaarbladen bij te drukken.
+
+## Raadsels van klasgenoten
+Leerlingen maken raadsels bij **Logica → Raadsels van klasgenoten → ✏️ Zelf een raadsel maken**. Er zijn zeven soorten:
+- **✍️ Tekst** en **🎨 Tekening**: zoals vroeger
+- **🔘 Meerkeuze**: 2 tot 4 keuzes. Bij elk fout antwoord schrijft de maker *waarom iemand dat zou kiezen*. Dat lezen klasgenoten als ze het kiezen. Geloofwaardige foute antwoorden bedenken is de echte denkoefening.
+- **✅ Waar of niet waar**: met een verplichte uitleg waarom
+- **↕️ Juiste volgorde**: 3 tot 6 dingen
+- **🔗 Koppelen**: 3 tot 6 paren
+- **🔢 Getal**: met een marge, bv. bij een schatting
+
+Bij de gesloten soorten krijgt een leerling na een fout antwoord de uitleg en een ander raadsel. Zo kan hij niet gokken tot het juist is. Jij keurt alles eerst goed bij **Eigen inhoud → Raadsels**, en kunt elk raadsel nog aanpassen.
+
+## Quizzen (zoals Kahoot)
+In het tabblad **🎤 Quiz** maakt een kangoeroe een eigen quiz van maximaal 30 vragen. Hij kiest per vraag de soort (zelfde soorten als bij de raadsels, plus een open vraag), de tijd en eventueel een prent of tekening. Hij kan zijn quiz altijd zelf uittesten. Zijn werk wordt tijdens het maken ook als klad op de computer bewaard, zodat het niet verloren gaat als het venster per ongeluk sluit.
+
+**Indienen en goedkeuren.** Jij bekijkt een ingediende quiz bij **🎤 Quizzen**. Daar kun je hem uitproberen, aanpassen, goedkeuren of afkeuren met een opmerking. Past de leerling een goedgekeurde quiz nog aan, dan moet hij hem opnieuw indienen.
+
+**Spelen.** Een goedgekeurde quiz kan op twee manieren gespeeld worden:
+- **Zelfstandig in de app:** andere kangoeroes spelen hem wanneer ze willen. Hoe sneller juist, hoe meer punten, met een bonus vanaf 3 juist na elkaar. De beste score per leerling wordt bewaard (🏆 Scores).
+- **Live in de klas:** de maker (of jij) klikt op **📺 Live in de klas**. Op het bord verschijnen een spelcode en het adres `<jouw-site>.netlify.app/quiz`. Klasgenoten, ook wie geen kangoeroe is, tikken de code in met een (schuil)naam en antwoorden op hun eigen laptop of tablet. Het bord toont de vraag, de klok, hoeveel er al geantwoord hebben, de verdeling van de antwoorden, de tussenstand en een podium.
+
+**Privacy bij live spelen.** Van spelers zonder account wordt niets blijvend bewaard. De gegevens van een live quiz worden na 6 uur gewist. Je kunt een speler met een ongepaste naam met ✕ uit de quiz halen, of in de wachtkamer **Schuilnamen laten kiezen door de app** aanvinken (bv. "Snelle Wombat").
+
+**Serveroproepen.** Tijdens een live quiz vragen alle toestellen om de paar seconden de stand op. Een quiz van 10 vragen met 25 spelers vraagt grofweg 3.000 oproepen aan de functies van Netlify. Kijk bij Netlify onder *Usage* hoeveel je plan toelaat als je veel live quizzen speelt.
 
 ## Korte reflectie na een spel
 Verlaat een leerling een spel waarin hij echt geoefend heeft (standaard minstens 2 opgaven, want elk niveau is één opgave, of 5 minuten), dan blikt hij kort terug. Dat gebeurt bij **← Kluizen**, **Mijn resultaten** of **Afmelden**, en niet na elk niveau. Sloot hij de computer gewoon af? Dan volgt de reflectie bij de volgende aanmelding.

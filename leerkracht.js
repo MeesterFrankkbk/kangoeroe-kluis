@@ -41,14 +41,14 @@ async function laad() {
 const klassen = () => [...new Set(S.data.leerlingen.map(l => l.klas || ''))].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
 
 function teken() {
-  const tabs = { overzicht: '📊 Overzicht', spellen: '🧩 Per spel', logboek: '🕘 Logboek', reflecties: '💭 Reflecties', toetsen: '📝 Toetsen', inhoud: '✏️ Eigen inhoud', leerlingen: '👥 Leerlingen & codes' };
+  const tabs = { overzicht: '📊 Overzicht', spellen: '🧩 Per spel', logboek: '🕘 Logboek', reflecties: '💭 Reflecties', quizzen: '🎤 Quizzen', toetsen: '📝 Toetsen', inhoud: '✏️ Eigen inhoud', leerlingen: '👥 Leerlingen & codes' };
   const kop = [];
   if (S.data.standaardWachtwoord) kop.push(melding('fout', 'Let op: je gebruikt nog het standaardwachtwoord "kangoeroe". Stel in Netlify de omgevingsvariabele LEERKRACHT_WACHTWOORD in (zie LEESMIJ).'));
-  const klasFilter = ['overzicht', 'spellen', 'logboek', 'reflecties'].includes(S.tab) && !S.detail ? el('label', { class: 'rechts' }, 'Klas', el('select', { onchange: e => { S.klas = e.target.value; teken(); } }, el('option', { value: '' }, 'Alle klassen'), klassen().map(k => el('option', { value: k, selected: S.klas === k }, k || '(geen)')))) : null;
+  const klasFilter = ['overzicht', 'spellen', 'logboek', 'reflecties', 'quizzen'].includes(S.tab) && !S.detail ? el('label', { class: 'rechts' }, 'Klas', el('select', { onchange: e => { S.klas = e.target.value; teken(); } }, el('option', { value: '' }, 'Alle klassen'), klassen().map(k => el('option', { value: k, selected: S.klas === k }, k || '(geen)')))) : null;
   kop.push(el('div', { class: 'tabs' }, Object.entries(tabs).map(([k, v]) => el('button', { class: S.tab === k ? 'aan' : '', onclick: () => { S.tab = k; S.detail = null; S.toetsBewerk = null; S.toetsRes = null; S.inhoudBewerk = null; teken(); } }, v)), klasFilter));
   let inhoud;
   if (S.detail) inhoud = detail(S.detail);
-  else inhoud = { overzicht, spellen: perSpel, logboek: () => logboek(), reflecties: reflectieTab, toetsen: toetsenTab, inhoud: inhoudTab, leerlingen: beheer }[S.tab]();
+  else inhoud = { overzicht, spellen: perSpel, logboek: () => logboek(), reflecties: reflectieTab, quizzen: quizTab, toetsen: toetsenTab, inhoud: inhoudTab, leerlingen: () => el('div', {}, backupBlok(), beheer()) }[S.tab]();
   toon(...kop, inhoud);
 }
 
@@ -613,13 +613,14 @@ function paspoortBlok(l) {
 function raadselBlok() {
   const lijst = el('div', { class: 'rd-lk' }, el('p', { class: 'stil' }, 'Raadsels laden…'));
   const blok = el('div', { class: 'blok', id: 'raadsels' }, el('h3', {}, '🧩 Raadsels van klasgenoten'),
-    el('p', { class: 'stil' }, 'Leerlingen maken zelf raadsels (tekst of tekening). Pas na jouw goedkeuring zien klasgenoten ze bij Logica → Raadsels van klasgenoten. Je kunt het antwoord eerst nog aanpassen.'), lijst);
+    el('p', { class: 'stil' }, 'Leerlingen maken zelf raadsels: tekst, tekening, meerkeuze, waar of niet waar, juiste volgorde, koppelen of een getal. Pas na jouw goedkeuring zien klasgenoten ze bij Logica → Raadsels van klasgenoten. Je kunt het antwoord eerst nog aanpassen.'), lijst);
   const laadR = async () => {
     let alle;
     try { alle = (await api('lk-raadsels')).raadsels || []; } catch (e) { lijst.replaceChildren(melding('fout', e.message)); return; }
     const wacht = alle.filter(r => r.status === 'wacht'), ok = alle.filter(r => r.status === 'ok'), nee = alle.filter(r => r.status === 'nee');
     const naam = r => { const l = S.data.leerlingen.find(x => x.id === r.leerlingId); return l ? `${l.voornaam} ${l.naam}${l.klas ? ' (' + l.klas + ')' : ''}` : r.auteur; };
     const rij = r => {
+      if (NIEUWE_RAADSELS.includes(r.soort)) return rijNieuw(r);
       const v = el('textarea', { class: 'tekst', rows: 2 }); v.value = r.vraag || '';
       const a = el('input', { class: 'tekst', value: r.antwoord }), o = el('input', { class: 'tekst', value: r.ook || '', placeholder: 'Ook goed (gescheiden door ;)' }), h = el('input', { class: 'tekst', value: r.hint || '', placeholder: 'Hint' });
       const opm = el('input', { class: 'tekst', value: r.opmerking || '', placeholder: 'Opmerking voor de leerling (niet verplicht)' });
@@ -628,6 +629,25 @@ function raadselBlok() {
         r.beeld ? el('img', { src: `/api?actie=beeld&id=${r.beeld}`, class: 'rd-prent klein' }) : null,
         el('div', { class: 'rd-lkvelden' }, el('div', { class: 'stil' }, `${naam(r)} · ${fmtDatum(r.datum)}${r.status === 'ok' ? ` · ${r.opgelost || 0}× opgelost` : ''}`),
           el('label', {}, 'Raadsel', v), el('label', {}, 'Antwoord', a), o, h, opm,
+          el('div', { class: 'rij-acties' },
+            r.status !== 'ok' ? el('button', { class: 'knop klein', onclick: () => zet('ok') }, '✅ Goedkeuren') : el('button', { class: 'knop tweede klein', onclick: () => zet('ok') }, '💾 Bewaar'),
+            r.status !== 'nee' ? el('button', { class: 'knop tweede klein', onclick: () => zet('nee') }, '✖ Afkeuren') : null,
+            el('button', { class: 'klein-knop', onclick: async () => { if (!confirm('Dit raadsel definitief verwijderen?')) return; await api('lk-raadsel', { raadselId: r.id, wis: true }); laadR(); } }, '🗑'))));
+    };
+    /* meerkeuze, waar/niet waar, volgorde, koppelen, getal */
+    const rijNieuw = r => {
+      const opm = el('input', { class: 'tekst', value: r.opmerking || '', placeholder: 'Opmerking voor de leerling (niet verplicht)' });
+      const vak = el('div'); let ed = null;
+      const toonLees = () => { ed = null; vak.replaceChildren(vraagWeergave(r)); };
+      const zet = async status => {
+        let data; if (ed) { const x = ed.lees(); if (x.fout) { alert(x.fout); return; } data = x.v; }
+        try { await api('lk-raadsel', { raadselId: r.id, status, opmerking: opm.value, data }); laadR(); } catch (e) { alert(e.message); }
+      };
+      toonLees();
+      return el('div', { class: 'rd-lkrij' },
+        el('div', { class: 'rd-lkvelden' }, el('div', { class: 'stil' }, `${naam(r)} · ${fmtDatum(r.datum)}${r.status === 'ok' ? ` · ${r.opgelost || 0}× opgelost` : ''}`),
+          vak, el('button', { class: 'klein-knop', onclick: e => { if (ed) { toonLees(); e.target.textContent = '✏️ Aanpassen'; } else { ed = vraagEditor(r, { soort: r.soort }); vak.replaceChildren(ed.el); e.target.textContent = '✕ Niet aanpassen'; } } }, '✏️ Aanpassen'),
+          opm,
           el('div', { class: 'rij-acties' },
             r.status !== 'ok' ? el('button', { class: 'knop klein', onclick: () => zet('ok') }, '✅ Goedkeuren') : el('button', { class: 'knop tweede klein', onclick: () => zet('ok') }, '💾 Bewaar'),
             r.status !== 'nee' ? el('button', { class: 'knop tweede klein', onclick: () => zet('nee') }, '✖ Afkeuren') : null,
@@ -815,4 +835,118 @@ function reflInstBlok(msg) {
       [['dag', 'hoogstens 1 keer per spel per dag'], ['week', 'hoogstens 1 keer per spel per week'], ['altijd', 'telkens na een oefenmoment']].map(([v, t]) => el('option', { value: v, selected: r.hoeVaak === v }, t)))),
     el('div', { class: 'rij-acties' }, 'Vanaf', el('select', { class: 'veld', onchange: e => zet('min', Number(e.target.value)) }, [1, 2, 3, 4, 5, 8, 10].map(n => el('option', { value: n, selected: Number(r.min) === n }, String(n)))), 'opgaven in hetzelfde spel (elk niveau is één opgave), of na 5 minuten oefenen.'),
     el('label', { class: 'vink' }, el('input', { type: 'checkbox', checked: r.overslaan, onchange: e => zet('overslaan', e.target.checked) }), ' De leerling mag "Nu niet" kiezen (je ziet dan wel dat de reflectie overgeslagen werd).'));
+}
+
+
+const NIEUWE_RAADSELS = ['mk', 'wnw', 'volgorde', 'koppel', 'getal'];
+
+/* ================= Back-up en herstel ================= */
+const BK_SLEUTEL = 'kk_laatste_backup';
+function backupBlok() {
+  const msg = el('div');
+  let laatst = null; try { laatst = localStorage.getItem(BK_SLEUTEL); } catch { }
+  const dagen = laatst ? Math.floor((Date.now() - Date.parse(laatst)) / 864e5) : null;
+  const bestand = el('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) herstel(f, msg); } });
+  return el('div', { class: 'blok bk-blok' }, el('h3', {}, '🛟 Back-up van alle gegevens'),
+    el('p', {}, 'Eén bestand met alles: leerlingen en codes, resultaten en medailles, paspoorten, reflecties en jouw feedback, eigen inhoud, toetsen, raadsels, quizzen en alle prenten. Bewaar het op je computer of in OneDrive.'),
+    el('p', { class: dagen === null || dagen > 30 ? 'bk-let' : 'stil' }, laatst ? `Laatste back-up vanaf deze computer: ${new Date(laatst).toLocaleDateString('nl-BE')} (${dagen === 0 ? 'vandaag' : dagen + ' dagen geleden'}).` : 'Er is vanaf deze computer nog geen back-up gemaakt. Doe dit zeker vóór je een nieuwe versie van de app online zet.'),
+    el('div', { class: 'rij-acties' }, el('button', { class: 'knop', onclick: () => maakBackup(msg) }, '⬇ Back-up downloaden'),
+      el('button', { class: 'knop tweede', onclick: () => bestand.click() }, '⬆ Back-up terugzetten…'), bestand),
+    el('p', { class: 'stil' }, 'Terugzetten wist nooit iets: wat er nu al staat, blijft zoals het is. Alleen wat ontbreekt, komt er terug bij (bv. een leerling, een resultaat of een raadsel dat per ongeluk verdween).'), msg);
+}
+async function maakBackup(msg) {
+  const voort = t => msg.replaceChildren(melding('info', t));
+  try {
+    voort('Back-up maken…');
+    const { sleutels } = await api('lk-backup-lijst');
+    const items = {};
+    const beelden = sleutels.filter(k => k.startsWith('beeld/')), rest = sleutels.filter(k => !k.startsWith('beeld/'));
+    for (let i = 0; i < rest.length; i += 25) { voort(`Gegevens ophalen… ${Math.min(i + 25, rest.length)}/${rest.length}`); Object.assign(items, (await api('lk-backup-deel', { sleutels: rest.slice(i, i + 25) })).items); }
+    for (let i = 0; i < beelden.length; i++) { voort(`Prenten ophalen… ${i + 1}/${beelden.length}`); Object.assign(items, (await api('lk-backup-deel', { sleutels: [beelden[i]] })).items); }
+    const ontbreekt = sleutels.filter(k => !items[k]);
+    const nu = new Date(), naam = `kangoeroe-kluis-backup-${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, '0')}-${String(nu.getDate()).padStart(2, '0')}.json`;
+    const blob = new Blob([JSON.stringify({ app: 'kangoeroe-kluis', soort: 'back-up', versie: 1, datum: nu.toISOString(), aantal: Object.keys(items).length, items })], { type: 'application/json' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: naam }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    try { localStorage.setItem(BK_SLEUTEL, nu.toISOString()); } catch { }
+    msg.replaceChildren(melding(ontbreekt.length ? 'fout' : 'goed', ontbreekt.length ? `Let op: ${ontbreekt.length} onderdelen konden niet opgehaald worden. Probeer opnieuw.` : `Klaar: ${naam} (${Object.keys(items).length} onderdelen, ${Math.round(blob.size / 1024)} kB) staat in je map Downloads.`));
+  } catch (e) { msg.replaceChildren(melding('fout', 'De back-up lukte niet: ' + e.message)); }
+}
+async function herstel(file, msg) {
+  let d; try { d = JSON.parse(await file.text()); } catch { msg.replaceChildren(melding('fout', 'Dit bestand is geen back-up van de Kangoeroe-Kluis.')); return; }
+  if (d?.app !== 'kangoeroe-kluis' || !d.items || typeof d.items !== 'object') { msg.replaceChildren(melding('fout', 'Dit bestand is geen back-up van de Kangoeroe-Kluis.')); return; }
+  const sleutels = Object.keys(d.items);
+  if (!confirm(`Back-up van ${new Date(d.datum).toLocaleString('nl-BE')} met ${sleutels.length} onderdelen terugzetten?\n\nEr wordt niets gewist of overschreven: alleen wat ontbreekt, komt erbij.`)) return;
+  const tel = { nieuw: 0, aangevuld: 0, ongewijzigd: 0, overgeslagen: 0 };
+  try {
+    let pak = {}, grootte = 0;
+    const stuur = async () => { if (!Object.keys(pak).length) return; const r = await api('lk-herstel', { items: pak }); for (const k in tel) tel[k] += r[k] || 0; pak = {}; grootte = 0; };
+    for (let i = 0; i < sleutels.length; i++) {
+      const k = sleutels[i], n = JSON.stringify(d.items[k]).length;
+      if (grootte + n > 2_500_000) await stuur();
+      pak[k] = d.items[k]; grootte += n;
+      msg.replaceChildren(melding('info', `Terugzetten… ${i + 1}/${sleutels.length}`));
+    }
+    await stuur();
+    msg.replaceChildren(melding('goed', `Klaar. ${tel.nieuw} onderdelen teruggezet, ${tel.aangevuld} aangevuld, ${tel.ongewijzigd} waren al volledig.${tel.overgeslagen ? ` ${tel.overgeslagen} overgeslagen.` : ''} Klik op ↻ Vernieuwen om alles te zien.`));
+  } catch (e) { msg.replaceChildren(melding('fout', `Het terugzetten stopte: ${e.message}. Wat al teruggezet was, blijft staan. Je mag gerust opnieuw proberen.`)); }
+}
+
+/* ================= Quizzen van leerlingen ================= */
+const lkBeeld = { upload: async data => (await api('lk-quiz-beeld', { data })).id, url: id => `/api?actie=beeld&id=${encodeURIComponent(id)}` };
+async function startLive(quizId) {
+  const venster = window.open('', '_blank');
+  try {
+    const d = await api('live-start', { quizId });
+    try { localStorage.setItem('kk_live_' + d.code, d.token); } catch { }
+    if (venster) venster.location = `/quiz.html#host=${d.code}`; else location.href = `/quiz.html#host=${d.code}`;
+  } catch (e) { venster?.close(); alert(e.message); }
+}
+function quizTab() {
+  const wrap = el('div'), lijst = el('div', {}, el('p', { class: 'laden' }, 'Quizzen laden…'));
+  wrap.append(el('div', { class: 'blok' }, el('h2', { style: 'margin-top:0' }, '🎤 Quizzen van leerlingen'),
+    el('p', {}, 'Kangoeroes maken zelf een quiz met meerkeuze, waar of niet waar, open vragen, getallen, volgorde of koppelen. Pas na jouw goedkeuring kunnen anderen hem spelen: zelfstandig in de app, of live in de klas met een spelcode (zoals Kahoot). Klasgenoten die geen kangoeroe zijn, doen live mee met de code en een schuilnaam. Van hen wordt niets bewaard.'),
+    el('p', { class: 'stil' }, 'Past een leerling een goedgekeurde quiz aan, dan komt die terug bij "In de maak" tot hij opnieuw ingediend en goedgekeurd is.')), lijst);
+  const laadQ = async () => {
+    let alle; try { alle = (await api('lk-quizzen')).quizzen || []; } catch (e) { lijst.replaceChildren(melding('fout', e.message)); return; }
+    const vanKlas = q => { const l = S.data.leerlingen.find(x => x.id === q.leerlingId); return !S.klas || (l?.klas || q.klas || '') === S.klas; };
+    alle = alle.filter(vanKlas);
+    const groep = st => alle.filter(q => q.status === st);
+    const naam = q => { const l = S.data.leerlingen.find(x => x.id === q.leerlingId); return l ? `${l.voornaam} ${l.naam}${l.klas ? ' (' + l.klas + ')' : ''}` : q.auteur; };
+    const kaart = q => {
+      const vak = el('div'), opm = el('input', { class: 'tekst', value: q.opmerking || '', placeholder: 'Opmerking of tip voor de maker (niet verplicht)' }), m = el('span', { class: 'stil' });
+      const zet = async (wat) => { try { await api('lk-quiz', { quizId: q.id, opmerking: opm.value, ...wat }); laadQ(); } catch (e) { m.textContent = e.message; } };
+      const toon = (w) => {
+        if (w === 'bekijk') vak.replaceChildren(el('div', { class: 'qz-overzicht' }, q.vragen.map((v, i) => el('div', {}, el('b', {}, `${i + 1}. `), vraagWeergave(v)))));
+        else if (w === 'bewerk') {
+          const qb = quizBewerker(q, { beeld: lkBeeld });
+          vak.replaceChildren(qb.el, el('div', { class: 'knoppenrij' }, el('button', { class: 'knop', onclick: async () => { const r = qb.lees(); if (r.fout) return; await zet({ titel: r.quiz.titel, uitleg: r.quiz.uitleg, vragen: r.quiz.vragen }); } }, '💾 Aanpassingen bewaren'),
+            el('button', { class: 'klein-knop', onclick: () => vak.replaceChildren() }, 'Annuleren')));
+        } else if (w === 'speel') { const d = el('div', { class: 'qz-speel' }); vak.replaceChildren(d); quizSpelen(d, q, { klaar: r => d.replaceChildren(melding('goed', `Voorbeeld klaar: ${r.juist}/${r.aantal} juist, ${r.score} punten.`)) }); }
+        else if (w === 'scores') {
+          vak.replaceChildren(el('p', { class: 'laden' }, 'Scores laden…'));
+          api('quiz-scores', { quizId: q.id }).then(d => vak.replaceChildren(d.scores.length ? el('table', { class: 'lijst' }, el('tr', {}, ['', 'Leerling', 'Beste score', 'Juist', 'Keer gespeeld'].map(h => el('th', {}, h))),
+            d.scores.map((x, i) => el('tr', {}, el('td', {}, i + 1), el('td', {}, `${x.naam} ${x.klas ? '(' + x.klas + ')' : ''}`), el('td', {}, x.score), el('td', {}, `${x.juist}/${x.aantal}`), el('td', {}, x.keer)))) : el('p', { class: 'stil' }, 'Nog niemand speelde deze quiz zelfstandig.')));
+        }
+      };
+      const st = { wacht: '⏳ wacht op jou', ok: '✅ goedgekeurd', nee: '✖ afgekeurd', concept: '✏️ in de maak' }[q.status] || q.status;
+      return el('div', { class: 'blok qz-lk' },
+        el('div', { class: 'spelkop' }, el('h3', { style: 'margin:0;flex:1' }, `🎤 ${q.titel}`), el('span', { class: 'rd-status ' + q.status }, st)),
+        el('p', { class: 'stil' }, `${naam(q)} · ${q.vragen.length} vragen · ${[...new Set(q.vragen.map(v => VSOORTEN[v.soort]?.ico))].join(' ')} · laatst aangepast ${fmtDatum(q.gewijzigd || q.datum)}`), q.uitleg ? el('p', {}, q.uitleg) : null,
+        el('div', { class: 'rij-acties' }, el('button', { class: 'knop tweede klein', onclick: () => toon('bekijk') }, '👀 Vragen bekijken'), el('button', { class: 'knop tweede klein', onclick: () => toon('speel') }, '▶ Uitproberen'),
+          el('button', { class: 'knop tweede klein', onclick: () => toon('bewerk') }, '✏️ Aanpassen'), el('button', { class: 'knop tweede klein', onclick: () => toon('scores') }, '🏆 Scores'),
+          el('button', { class: 'knop klein', onclick: () => startLive(q.id) }, '📺 Live spelen in de klas')),
+        opm, el('div', { class: 'rij-acties' },
+          q.status !== 'ok' ? el('button', { class: 'knop klein', onclick: () => zet({ status: 'ok' }) }, '✅ Goedkeuren') : el('button', { class: 'knop tweede klein', onclick: () => zet({}) }, '💾 Opmerking bewaren'),
+          q.status !== 'nee' ? el('button', { class: 'knop tweede klein', onclick: () => zet({ status: 'nee' }) }, '✖ Afkeuren (met opmerking)') : null,
+          el('button', { class: 'klein-knop', onclick: async () => { if (!confirm(`De quiz "${q.titel}" definitief verwijderen? Ook de scores gaan weg.`)) return; await zet({ wis: true }); } }, '🗑 Verwijderen'), m),
+        vak);
+    };
+    lijst.replaceChildren(
+      el('h3', {}, `⏳ Te bekijken (${groep('wacht').length})`), groep('wacht').length ? null : el('p', { class: 'stil' }, 'Er wachten geen quizzen.'), ...groep('wacht').map(kaart),
+      el('details', { open: true }, el('summary', {}, `✅ Goedgekeurd (${groep('ok').length})`), ...groep('ok').map(kaart)),
+      el('details', {}, el('summary', {}, `✏️ In de maak (${groep('concept').length})`), ...groep('concept').map(kaart)),
+      groep('nee').length ? el('details', {}, el('summary', {}, `✖ Afgekeurd (${groep('nee').length})`), ...groep('nee').map(kaart)) : null);
+  };
+  laadQ();
+  return wrap;
 }

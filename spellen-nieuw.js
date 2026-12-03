@@ -448,7 +448,9 @@ function tekenbord() {
   return { el: U.el('div', { class: 'rd-bord' }, knoppen, cv), leeg: () => leeg, data: () => cv.toDataURL('image/png'), wis: () => { wit(); leeg = true; stappen.length = 0; } };
 }
 
+const RD_NIEUW = ['mk', 'wnw', 'volgorde', 'koppel', 'getal'];
 function raadselKaart(r, { metAntwoord = false } = {}) {
+  if (RD_NIEUW.includes(r.soort)) return U.el('div', { class: 'rd-kaart' }, metAntwoord ? vraagWeergave(r) : U.el('p', { class: 'rd-vraag' }, r.vraag));
   return U.el('div', { class: 'rd-kaart' },
     r.soort === 'tekening' && r.beeld ? U.el('img', { src: raadselBeeld(r), alt: 'tekening', class: 'rd-prent' }) : null,
     U.el('p', { class: 'rd-vraag' }, r.vraag || (r.soort === 'tekening' ? 'Wat stelt deze tekening voor?' : '')),
@@ -459,7 +461,7 @@ function raadselKaart(r, { metAntwoord = false } = {}) {
 SPELLEN.push({
   id: 'raadsels', naam: 'Raadsels van klasgenoten', vak: 'logica', icoon: '🧩', geenMeester: true, leerKnop: '✏️ Zelf een raadsel maken',
   kort: 'Los raadsels van je klasgenoten op en maak er zelf een.',
-  uitleg: 'Hier vind je raadsels, rebussen en tekenraadsels die je klasgenoten zelf bedachten. Brons = 1 raadsel oplossen, zilver = 2, goud = 3, platinum = 4, diamant = 5 na elkaar. Klik op "✏️ Zelf een raadsel maken" om er zelf een te bedenken: een tekstraadsel of een tekening. Je leerkracht bekijkt het eerst, daarna kunnen je klasgenoten het oplossen.',
+  uitleg: 'Hier vind je raadsels, rebussen, tekenraadsels, meerkeuzevragen, waar-of-niet-waar, volgordes, koppelvragen en getalraadsels die je klasgenoten zelf bedachten. Een fout antwoord bij meerkeuze, waar of niet waar, volgorde, koppelen of een getal? Dan zie je de uitleg en krijg je een ander raadsel. Brons = 1 raadsel oplossen, zilver = 2, goud = 3, platinum = 4, diamant = 5 na elkaar. Klik op "✏️ Zelf een raadsel maken" om er zelf een te bedenken. Je leerkracht bekijkt het eerst, daarna kunnen je klasgenoten het oplossen.',
   leer(doos) {
     if (!raadselOnline()) { doos.append(U.el('div', { class: 'melding info' }, 'Raadsels maken en delen kan alleen als je aangemeld bent via de site van je klas (niet in oefenmodus).')); return; }
     let soort = 'tekst';
@@ -468,8 +470,11 @@ SPELLEN.push({
     const antw = U.tekst('tekst', 'Het antwoord (bv. een kool)'), ook = U.tekst('tekst', 'Ook goed (niet verplicht), bv. kool; bloemkool'), hint = U.tekst('tekst', 'Een hint (niet verplicht)'), uitl = U.tekst('tekst', 'Uitleg na het oplossen (niet verplicht)');
     [antw, ook, hint, uitl].forEach((x, i) => x.maxLength = [80, 200, 200, 400][i]);
     const tekenDeel = U.el('div', { style: 'display:none' }, bord.el);
-    const soortKnop = (s, t) => U.el('button', { type: 'button', class: 'rd-soort' + (s === soort ? ' aan' : ''), 'data-s': s, onclick: e => {
-      soort = s; e.target.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('aan', b.dataset.s === s)); tekenDeel.style.display = s === 'tekening' ? '' : 'none';
+    const klassiek = U.el('div', { class: 'rd-form' }), nieuwDeel = U.el('div', { style: 'display:none' }); let ed = null;
+    const soortKnop = (s, t) => U.el('button', { type: 'button', class: 'rd-soort' + (s === soort ? ' aan' : ''), 'data-s': s, title: VSOORTEN[s]?.uitleg || '', onclick: e => {
+      soort = s; e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('aan', b.dataset.s === s)); tekenDeel.style.display = s === 'tekening' ? '' : 'none';
+      const nieuw = RD_NIEUW.includes(s); klassiek.style.display = nieuw ? 'none' : ''; nieuwDeel.style.display = nieuw ? '' : 'none';
+      if (nieuw) { ed = vraagEditor({ soort: s }, { soort: s }); nieuwDeel.replaceChildren(U.el('p', { class: 'stil' }, VSOORTEN[s].uitleg), ed.el); }
       vraag.placeholder = s === 'tekening' ? 'Je vraag bij de tekening (niet verplicht), bv. Welk spreekwoord teken ik?' : 'Bv. Ik heb een hoofd maar geen ogen, een voet maar geen tenen. Wat ben ik?';
     } }, t);
     const laadMijn = async () => {
@@ -484,6 +489,16 @@ SPELLEN.push({
       } catch { mijnLijst.replaceChildren(U.el('p', { class: 'stil' }, 'Je raadsels konden niet geladen worden.')); }
     };
     const stuur = async () => {
+      if (RD_NIEUW.includes(soort)) {
+        const r = ed.lees(); if (r.fout) return msg.replaceChildren(U.el('div', { class: 'melding fout' }, r.fout));
+        msg.replaceChildren(U.el('div', { class: 'melding info' }, 'Even versturen…'));
+        try {
+          await api('raadsel-insturen', { ...sleutel(), raadsel: r.v });
+          ed = vraagEditor({ soort }, { soort }); nieuwDeel.replaceChildren(U.el('p', { class: 'stil' }, VSOORTEN[soort].uitleg), ed.el);
+          msg.replaceChildren(U.el('div', { class: 'melding goed' }, 'Verstuurd! Je leerkracht bekijkt je raadsel. Daarna kunnen je klasgenoten het oplossen.')); laadMijn();
+        } catch (e) { msg.replaceChildren(U.el('div', { class: 'melding fout' }, e.message || 'Versturen lukte niet.')); }
+        return;
+      }
       if (!antw.value.trim()) return msg.replaceChildren(U.el('div', { class: 'melding fout' }, 'Vul het antwoord in.'));
       if (soort === 'tekst' && vraag.value.trim().length < 10) return msg.replaceChildren(U.el('div', { class: 'melding fout' }, 'Schrijf je raadsel uit.'));
       if (soort === 'tekening' && bord.leeg()) return msg.replaceChildren(U.el('div', { class: 'melding fout' }, 'Maak eerst je tekening.'));
@@ -496,20 +511,23 @@ SPELLEN.push({
     };
     doos.append(U.el('p', { class: 'opdracht' }, 'Bedenk een raadsel voor je klasgenoten'),
       U.el('ul', { class: 'uit-stappen' }, ['Een goed raadsel is moeilijk, maar eerlijk: wie het antwoord hoort, denkt "Ah, natuurlijk!"', 'Gebruik geen namen van klasgenoten en niets wat iemand kan kwetsen.', 'Zijn er meerdere goede antwoorden? Vul ze in bij "Ook goed", gescheiden door ;'].map(t => U.el('li', {}, t))),
-      U.el('div', { class: 'rd-soorten' }, soortKnop('tekst', '✍️ Tekstraadsel'), soortKnop('tekening', '🎨 Tekenraadsel (bv. een rebus of droedel)')),
-      tekenDeel, U.el('div', { class: 'rd-form' }, vraag, antw, ook, hint, uitl),
+      U.el('div', { class: 'rd-soorten' }, soortKnop('tekst', '✍️ Tekstraadsel'), soortKnop('tekening', '🎨 Tekenraadsel (rebus, droedel)'),
+        ...RD_NIEUW.map(k => soortKnop(k, `${VSOORTEN[k].ico} ${VSOORTEN[k].naam}`))),
+      tekenDeel, (klassiek.append(vraag, antw, ook, hint, uitl), klassiek), nieuwDeel,
       U.el('div', { class: 'knoppenrij' }, U.el('button', { class: 'knop', onclick: stuur }, '📨 Insturen')), msg, mijnLijst);
     laadMijn();
   },
   maak(n, doos, ctx) {
-    const nodig = RAADSEL_AANTAL[n]; let lijst = [], k = 0, tipNr = 0, klaar = false, geladen = false;
+    const nodig = RAADSEL_AANTAL[n]; let lijst = [], k = 0, tipNr = 0, klaar = false, geladen = false, sp = null, wg = null;
     const kaart = U.el('div'), teller = U.el('div', { class: 'rd-teller' }), invoer = U.tekst('tekst', 'Jouw antwoord'), na = U.el('div');
     invoer.addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('.acties .knop')?.click(); });
     const toonRaadsel = () => {
       const r = lijst[k]; tipNr = 0; invoer.value = '';
       teller.textContent = `Raadsel ${k + 1} van ${nodig} · bedacht door ${r.auteur}${r.klas ? ' (' + r.klas + ')' : ''}`;
-      kaart.replaceChildren(raadselKaart(r), U.el('button', { class: 'klein-knop', onclick: () => { const rest = lijst.slice(nodig); if (!rest.length) { na.replaceChildren(U.el('p', { class: 'stil' }, 'Er zijn geen andere raadsels meer.')); return; } lijst.splice(k, 1); lijst.push(r); toonRaadsel(); } }, '⏭ Ander raadsel'));
-      invoer.focus({ preventScroll: true });
+      const nieuw = RD_NIEUW.includes(r.soort); invoer.style.display = nieuw ? 'none' : '';
+      if (nieuw) { wg = maakWeergave(r); sp = vraagSpeler(wg.w, { enter: () => document.querySelector('.acties .knop')?.click() }); } else sp = wg = null;
+      kaart.replaceChildren(raadselKaart(r), sp ? sp.el : null, U.el('button', { class: 'klein-knop', onclick: () => { const rest = lijst.slice(nodig); if (!rest.length) { na.replaceChildren(U.el('p', { class: 'stil' }, 'Er zijn geen andere raadsels meer.')); return; } lijst.splice(k, 1); lijst.push(r); toonRaadsel(); } }, '⏭ Ander raadsel'));
+      if (sp) sp.focus(); else invoer.focus({ preventScroll: true });
     };
     doos.append(teller, kaart, U.el('div', { class: 'rd-antw' }, invoer), na);
     if (!raadselOnline()) { kaart.replaceChildren(U.el('div', { class: 'melding info' }, 'De raadsels van je klasgenoten zie je alleen als je aangemeld bent via de site van je klas.')); invoer.style.display = 'none'; }
@@ -525,10 +543,24 @@ SPELLEN.push({
       controleer() {
         if (!geladen || lijst.length < nodig || klaar) return { ok: false, info: true, msg: 'Er is (nog) geen raadsel om op te lossen.' };
         const r = lijst[k];
-        if (!invoer.value.trim()) return { ok: false, info: true, msg: 'Typ eerst je antwoord.' };
-        if (!raadselJuist(invoer.value, r)) return { ok: false, msg: 'Nog niet juist. Lees het raadsel nog eens heel nauwkeurig.' };
+        if (sp) {
+          const aW = sp.antwoord(); if (aW == null) return { ok: false, info: true, msg: 'Kies of vul eerst je antwoord in.' };
+          const a = wg.terug(aW);
+          if (!vraagCheck(r, a)) {
+            /* fout bij een gesloten vraag: toon de uitleg en geef een ander raadsel (geen gokken tot het juist is) */
+            const keuze = r.soort === 'mk' ? r.opties[a] : null;
+            na.replaceChildren(U.el('div', { class: 'melding fout' }, U.el('b', {}, '✖ Niet juist. '), 'Het juiste antwoord: ', U.el('b', {}, vraagJuistTekst(r)), '.',
+              keuze?.waarom ? U.el('div', {}, `Waarom koos je misschien "${keuze.t}"? ${keuze.waarom}`) : null, r.uitleg ? U.el('div', {}, 'ℹ️ ' + r.uitleg) : null,
+              U.el('div', { class: 'stil' }, 'Je krijgt een ander raadsel.')));
+            lijst.splice(k, 1); lijst.push(r); toonRaadsel();
+            return { ok: false, msg: 'Niet juist. Lees de uitleg hieronder en probeer dit nieuwe raadsel.' };
+          }
+        } else {
+          if (!invoer.value.trim()) return { ok: false, info: true, msg: 'Typ eerst je antwoord.' };
+          if (!raadselJuist(invoer.value, r)) return { ok: false, msg: 'Nog niet juist. Lees het raadsel nog eens heel nauwkeurig.' };
+        }
         api('raadsel-opgelost', { ...sleutel(), raadselId: r.id }).catch(() => { });
-        na.replaceChildren(U.el('div', { class: 'melding goed' }, `✔ Juist: ${r.antwoord}!`, r.uitleg ? U.el('div', {}, r.uitleg) : null));
+        na.replaceChildren(U.el('div', { class: 'melding goed' }, `✔ Juist: ${RD_NIEUW.includes(r.soort) ? vraagJuistTekst(r) : r.antwoord}!`, r.uitleg ? U.el('div', {}, r.uitleg) : null));
         k++;
         if (k >= nodig) { klaar = true; return { ok: true }; }
         toonRaadsel();
@@ -537,6 +569,7 @@ SPELLEN.push({
       hint() {
         const r = lijst[k]; if (!r) return 'Maak zelf een raadsel via "✏️ Zelf een raadsel maken".';
         tipNr++;
+        if (RD_NIEUW.includes(r.soort)) return vraagHint(r, tipNr);
         if (tipNr === 1 && r.hint) return r.hint;
         const a = r.antwoord.trim();
         if (tipNr <= 2) return `Het antwoord heeft ${a.replace(/\s/g, '').length} letters${/\s/.test(a) ? ` (${a.split(/\s+/).length} woorden)` : ''}.`;
