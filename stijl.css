@@ -852,3 +852,6 @@ body.live main { max-width: 900px; } body.live.bord main { max-width: 1400px; }
 .lv-mijnscore { display: flex; justify-content: center; gap: 2rem; font-size: 1.2rem; background: #fff; border-radius: 14px; padding: .7rem 1.2rem; border: 2px solid var(--lijn); }
 @media (max-width: 700px) { .lv-tegels { grid-template-columns: 1fr; } .lv-vraagrij { grid-template-columns: auto 1fr; } .lv-teller { grid-column: 1 / -1; text-align: center; } .lv-podium { gap: .4rem; } .lv-pod { width: 30%; } }
 body.live .knoppenrij { justify-content: center; }
+.chip.klik { border: 2px solid transparent; cursor: pointer; font: 800 1rem 'Nunito', sans-serif; }
+.chip.klik:hover { border-color: var(--teal); } .chip.klik.op:hover { opacity: .6; }
+.mcel.gekozen { border-color: var(--oranje); box-shadow: 0 0 0 3px rgba(232,119,46,.25); }

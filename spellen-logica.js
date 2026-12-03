@@ -28,10 +28,21 @@ SPELLEN.push({
     }
     const chips = U.el('div', { class: 'chips' });
     const waarden = () => inputs.map((i, k) => i ? U.leesGetal(i.value) : M[Math.floor(k / N)][k % N]);
-    const tekenChips = () => { const gebruikt = waarden().filter(v => v !== null); chips.replaceChildren(...getallen.map(g => { const k = gebruikt.indexOf(g); if (k >= 0) gebruikt.splice(k, 1); return U.el('span', { class: 'chip' + (k >= 0 ? ' op' : '') }, String(g)); })); };
-    inputs.forEach(i => i && i.addEventListener('input', tekenChips));
-    tekenChips();
-    doos.append(U.el('p', { class: 'opdracht' }, `Magische som: ${S}. Te gebruiken getallen:`), chips, rooster);
+    /* gekozen vakje: het laatst aangeklikte, anders het eerste lege */
+    let gekozen = null;
+    const kies = i => { gekozen = i; inputs.forEach(x => x && x.classList.toggle('gekozen', x === i)); };
+    const volgendLeeg = () => inputs.find(x => x && !x.readOnly && !x.value.trim()) || null;
+    const klikGetal = g => {
+      const bezet = inputs.find(x => x && !x.readOnly && U.leesGetal(x.value) === g);
+      if (bezet) { bezet.value = ''; kies(bezet); tekenChips(); return; }   /* al gebruikt: haal het weg */
+      const doel = gekozen && !gekozen.readOnly ? gekozen : volgendLeeg(); if (!doel) return;
+      doel.value = g; U.mark(doel, ''); kies(volgendLeeg()); tekenChips();
+    };
+    const tekenChips = () => { const gebruikt = waarden().filter(v => v !== null); chips.replaceChildren(...getallen.map(g => { const k = gebruikt.indexOf(g); if (k >= 0) gebruikt.splice(k, 1);
+      return U.el('button', { type: 'button', class: 'chip klik' + (k >= 0 ? ' op' : ''), title: k >= 0 ? 'Klik om dit getal terug weg te halen' : 'Klik om dit getal in het gekozen vakje te zetten', onclick: () => klikGetal(g) }, String(g)); })); };
+    inputs.forEach(i => { if (!i) return; i.addEventListener('input', tekenChips); i.addEventListener('focus', () => { kies(i); i.select(); }); });
+    kies(volgendLeeg()); tekenChips();
+    doos.append(U.el('p', { class: 'opdracht' }, `Magische som: ${S}. Klik een vakje aan en typ een getal, of klik op een getal hieronder:`), chips, rooster);
     return {
       controleer() {
         const w = waarden();

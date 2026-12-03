@@ -44,7 +44,10 @@ const U = {
   zonderAccent: s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/æ/g, 'ae'),
   norm: s => U.zonderAccent(s).toLowerCase().replace(/[^a-z0-9]/g, ''),
   groot: s => U.zonderAccent(s).toUpperCase().replace(/[^A-Z]/g, ''),
-  getal: (cls = 'cel') => U.el('input', { class: cls, inputmode: 'numeric', autocomplete: 'off', maxlength: 7 }),
+  /* getalvakje; op een Belgisch AZERTY-toetsenbord zonder Shift (&é"'(§è!çà) worden dat gewoon cijfers */
+  getal: (cls = 'cel') => { const i = U.el('input', { class: cls, inputmode: 'numeric', autocomplete: 'off', maxlength: 7 }); i.addEventListener('input', U.azerty); return i; },
+  azerty: e => { const i = e.target, m = { '&': '1', 'é': '2', '"': '3', "'": '4', '(': '5', '§': '6', 'è': '7', '!': '8', 'ç': '9', 'à': '0' };
+    if (!/[&é"'(§è!çà]/.test(i.value)) return; const p = i.selectionStart; i.value = i.value.replace(/[&é"'(§è!çà]/g, c => m[c]); try { i.setSelectionRange(p, p); } catch { } },
   letter: (cls = 'lcel') => U.el('input', { class: cls, maxlength: 1, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' }),
   tekst: (cls = 'tekst', ph = '') => U.el('input', { class: cls, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', placeholder: ph }),
   mark(i, st) { i.classList.remove('goed', 'fout', 'hint'); if (st) i.classList.add(st); },
