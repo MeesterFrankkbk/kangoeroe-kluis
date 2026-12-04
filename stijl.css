@@ -855,3 +855,44 @@ body.live .knoppenrij { justify-content: center; }
 .chip.klik { border: 2px solid transparent; cursor: pointer; font: 800 1rem 'Nunito', sans-serif; }
 .chip.klik:hover { border-color: var(--teal); } .chip.klik.op:hover { opacity: .6; }
 .mcel.gekozen { border-color: var(--oranje); box-shadow: 0 0 0 3px rgba(232,119,46,.25); }
+
+/* ======================= Schaken ======================= */
+.sb-wrap { display: flex; justify-content: center; margin: .6rem 0; }
+.sb { --vak: min(11vw, 3.6rem); position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(8, var(--vak)); grid-template-rows: repeat(8, var(--vak)); border: 4px solid #6B4F35; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); user-select: none; }
+.sb.klein { --vak: min(10vw, 2.9rem); }
+.sb-vak { position: relative; border: none; padding: 0; display: grid; place-items: center; cursor: pointer; font: inherit; }
+.sb-vak.sb-l { background: #F0DCB8; } .sb-vak.sb-d { background: #B88A62; }
+.sb-vak.laatst.sb-l { background: #E8D27A; } .sb-vak.laatst.sb-d { background: #C9AE55; }
+.sb-vak.gekozen { box-shadow: inset 0 0 0 4px var(--teal); }
+.sb-vak.accent::after { content: ''; position: absolute; inset: 0; background: rgba(15,82,87,.28); }
+.sb-vak.tip { box-shadow: inset 0 0 0 5px var(--oranje); }
+.sb-vak.schaak { background: radial-gradient(circle, #FF6B6B 0%, #E04848 45%, transparent 75%), #B88A62; }
+.sb-stuk { font-size: calc(var(--vak) * .82); line-height: 1; font-family: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Arial Unicode MS', sans-serif; pointer-events: none; position: relative; z-index: 1; }
+.sb-stuk.w { color: #FFFDF7; -webkit-text-stroke: 1.6px #2B2118; paint-order: stroke fill; text-shadow: 0 2px 2px rgba(0,0,0,.35); }
+.sb-stuk.z { color: #1E1712; text-shadow: 0 1px 0 rgba(255,255,255,.35), 0 2px 3px rgba(0,0,0,.3); }
+.sb-punt { position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(15,82,87,.55); z-index: 2; pointer-events: none; }
+.sb-slag { position: absolute; inset: 6%; border-radius: 50%; border: 5px solid rgba(15,82,87,.6); z-index: 2; pointer-events: none; }
+.sb-ster, .sb-blok { position: absolute; font-size: calc(var(--vak) * .55); pointer-events: none; z-index: 2; }
+.sb-coord { position: absolute; font-size: .62rem; font-weight: 800; pointer-events: none; opacity: .8; }
+.sb-coord.r { top: 2px; left: 3px; } .sb-coord.k { bottom: 1px; right: 3px; }
+.sb-vak.sb-l .sb-coord { color: #8A6340; } .sb-vak.sb-d .sb-coord { color: #F4E4C8; }
+.sb.slot .sb-vak { cursor: default; }
+.sb-promo { position: absolute; inset: 0; z-index: 5; background: rgba(0,0,0,.55); display: grid; place-content: center; text-align: center; color: #fff; font-weight: 800; border-radius: 2px; }
+.sb-promo > div { display: flex; gap: .4rem; justify-content: center; }
+.sb-promo-knop { width: 3.4rem; height: 3.4rem; border-radius: 10px; border: 2px solid #fff; background: #F0DCB8; cursor: pointer; display: grid; place-items: center; }
+.sb-promo-knop .sb-stuk { font-size: 2.6rem; }
+.sb-info { min-height: 1.6rem; font-weight: 700; text-align: center; margin: .4rem 0; }
+.sb-zetten { font-family: ui-monospace, Consolas, monospace; font-size: .92rem; background: #fff; border: 1.5px solid var(--lijn); border-radius: 10px; padding: .4rem .6rem; max-height: 9rem; overflow: auto; min-height: 2rem; white-space: normal; word-spacing: .1rem; }
+.sb-zetten:empty { display: none; }
+.sb-spel { display: flex; gap: 1rem; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+.sb-zij { display: grid; gap: .4rem; width: min(100%, 17rem); }
+.sb-zij .sb-zetten { max-height: 18rem; }
+.sb-gevangen { display: grid; gap: .25rem; font-size: .9rem; } .sb-gevangen .sb-balans { font-weight: 800; color: var(--teal); }
+.sb-mini { font-size: 1.25rem; line-height: 1; font-family: 'Segoe UI Symbol', 'DejaVu Sans', sans-serif; }
+.sb-mini.w { color: #fff; -webkit-text-stroke: 1px #2B2118; paint-order: stroke fill; } .sb-mini.z { color: #1E1712; }
+.sb-kleurkeuze { display: flex; gap: .5rem; justify-content: center; align-items: center; flex-wrap: wrap; margin: .3rem 0; }
+.sl-wrap { display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; align-items: start; }
+.sl-lijst { display: grid; gap: .25rem; } .sl-lijst button { text-align: left; border: 1.5px solid var(--lijn); background: #fff; border-radius: 10px; padding: .35rem .6rem; font-weight: 700; cursor: pointer; }
+.sl-lijst button.aan { background: var(--teal); color: #fff; border-color: var(--teal); }
+.sl h3 { margin-top: 0; }
+@media (max-width: 760px) { .sl-wrap { grid-template-columns: 1fr; } .sl-lijst { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); } }

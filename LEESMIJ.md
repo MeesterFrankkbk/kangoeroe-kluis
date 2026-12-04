@@ -56,6 +56,27 @@ Het paspoort volgt een leerling 3 schooljaren lang:
 Leerlingen vullen dit in via het tabblad **🛂 Mijn paspoort**. Jij ziet het paspoort onderaan bij elke leerling in het overzicht en schrijft daar feedback bij de reflecties.
 Afdrukken doe je via **Leerlingen & codes → Kangoeroe-paspoorten afdrukken**. De afdruk is gemaakt voor zwart-wit: dikke lijnen, behaalde medailles met een dikke rand. Kies in het afdrukvenster: A4, marges Standaard, schaal 100 %, koptekst en voettekst uit. Het medailleblad schaalt zichzelf naar één A4, ook als er onderdelen bijkomen. Vink *alleen de jaarbladen* aan om bij de start van een nieuw schooljaar enkel de jaarbladen bij te drukken.
 
+## Schaken (een idee van de kangoeroes zelf)
+Bij **Logica** staan twee onderdelen. Beide hebben een knop **📖 Eerst leren: de regels**: 13 korte lessen met een bord om zelf te proberen (het bord en de vakjes, elk stuk, slaan en de waarde, schaak/mat/pat, rokade, en passant, promotie, notatie).
+
+**♞ Schaakpuzzels**
+| Niveau | Puzzel |
+|---|---|
+| Brons | ⭐ Sterrenjacht: pak met één stuk alle sterren in zo weinig mogelijk zetten. Zo leer je hoe elk stuk beweegt. |
+| Zilver | ⚔️ Veilig slaan: win een stuk dat niet (genoeg) beschermd is. |
+| Goud | Mat in 1 |
+| Platinum | Mat in 2, of een tactiek waarmee je een licht stuk wint (vork, penning, aftrekschaak) |
+| Diamant | Mat in 3, of een tactiek waarmee je een toren of de dame wint |
+
+Brons, zilver en goud maakt de app telkens nieuw. Platinum en diamant komen uit een vaste verzameling van honderden puzzels, die vooraf door de computer gemaakt en nagekeken zijn: elke puzzel heeft precies één sleutelzet. Na 3 foute zetten is een puzzel voorbij en toont de app de oplossing. Bij mat in 2 en mat in 3 verdedigt de computer zich zo lang mogelijk.
+
+**♚ Schaken tegen de computer**
+Elk niveau is een sterkere tegenstander. Op brons maakt de computer nog flaters, op diamant speelt hij zo sterk als hij kan. Winnen = medaille. Remise telt nog niet als gewonnen. De leerling kiest wit, zwart of willekeurig. Een lopende partij wordt op de computer bewaard: stopt de leerling halverwege, dan kan hij later verder spelen (op dezelfde computer). De hint toont een goede zet. Op brons, zilver en goud mag de leerling een zet terugnemen. De meesterproef: drie keer na elkaar winnen op diamant, zonder hint.
+
+De notatie is de Nederlandse: K koning, D dame (koningin), T toren, L loper, P paard. Een pion krijgt geen letter.
+
+Er is bewust geen klassement: elke kangoeroe vergelijkt zich met zichzelf.
+
 ## Raadsels van klasgenoten
 Leerlingen maken raadsels bij **Logica → Raadsels van klasgenoten → ✏️ Zelf een raadsel maken**. Er zijn zeven soorten:
 - **✍️ Tekst** en **🎨 Tekening**: zoals vroeger
