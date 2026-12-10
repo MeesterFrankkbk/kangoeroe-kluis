@@ -12,6 +12,7 @@ const VAKKEN = {
   taal: { naam: 'Taal', icoon: '📝' },
   rekenen: { naam: 'Rekenen', icoon: '🔢' },
   logica: { naam: 'Logica', icoon: '🧠' },
+  denk: { naam: 'Denkspellen', icoon: '🎲' },
   frans: { naam: 'Frans', icoon: '🇫🇷' },
   engels: { naam: 'Engels', icoon: '🇬🇧' },
 };

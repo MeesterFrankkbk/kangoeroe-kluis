@@ -56,6 +56,29 @@ Het paspoort volgt een leerling 3 schooljaren lang:
 Leerlingen vullen dit in via het tabblad **🛂 Mijn paspoort**. Jij ziet het paspoort onderaan bij elke leerling in het overzicht en schrijft daar feedback bij de reflecties.
 Afdrukken doe je via **Leerlingen & codes → Kangoeroe-paspoorten afdrukken**. De afdruk is gemaakt voor zwart-wit: dikke lijnen, behaalde medailles met een dikke rand. Kies in het afdrukvenster: A4, marges Standaard, schaal 100 %, koptekst en voettekst uit. Het medailleblad schaalt zichzelf naar één A4, ook als er onderdelen bijkomen. Vink *alleen de jaarbladen* aan om bij de start van een nieuw schooljaar enkel de jaarbladen bij te drukken.
 
+## 🎲 Denkspellen
+Een eigen tabblad, meteen na Logica, met tien spellen. Ook hier vijf niveaus en de meesterproef (drie keer diamant na elkaar, zonder hint). Elke leerling vergelijkt zich met zichzelf.
+
+**Tegen de computer** (elk niveau is een sterkere computer; winnen = medaille, gelijkspel nog niet; de leerling kiest wie begint)
+| Spel | Niveaus |
+|---|---|
+| 🔴 Vier op een rij | brons: speelt lukraak … diamant: speelt bijna perfect |
+| ⚫ Reversi | brons: willekeurige zetten … diamant: sterk en rekent het einde exact uit |
+| ▦ Kamertje verhuren | 3×3 tot 5×5 kamertjes; vanaf platinum kent de computer het "dubbele aanbod" (de winnende eindspeltruc) |
+| ⛀ Dammen | internationaal dammen 10×10: slaan verplicht, meerslag gaat voor, vliegende dam. De partij wordt bewaard. |
+
+**Puzzels** (de app maakt telkens nieuwe en rekent na dat ze oplosbaar zijn)
+| Spel | Niveaus |
+|---|---|
+| 🎯 Mastermind | 4 kleuren/3 plaatsen … 8 kleuren/5 plaatsen met dubbele kleuren in 9 pogingen |
+| 🔊 Simon zegt | reeks van 6 … 12; diamant: achterstevoren herhalen |
+| 🕷️ Stapstenen | rood/oranje/groen/wit, vanaf platinum paarse teleportstenen |
+| 🚗 Parkeerpuzzel | minimum 4–6 zetten … 21 of meer; de app toont het minimum |
+| 💣 Mijnenveger | 8×8 … 14×14; nooit gokken nodig |
+| 📦 Sokoban | 1 kist … 3–4 kisten; minimum aantal keer duwen wordt getoond; terugnemen mag |
+
+Parkeerpuzzels en Sokoban komen uit een vaste verzameling (bijna 1.500 puzzels), vooraf gemaakt en nagerekend. De andere puzzels maakt de app telkens nieuw.
+
 ## Schaken (een idee van de kangoeroes zelf)
 Bij **Logica** staan twee onderdelen. Beide hebben een knop **📖 Eerst leren: de regels**: 13 korte lessen met een bord om zelf te proberen (het bord en de vakjes, elk stuk, slaan en de waarde, schaak/mat/pat, rokade, en passant, promotie, notatie).
 
