@@ -85,7 +85,9 @@ function terugblikHTML(lijst, opties = {}) {
     const telG = [0, 1, 2].map(i => refl.filter(r => r.gevoel === i + 1).length);
     const telA = {}; refl.forEach(r => (r.aanpak || []).forEach(k => telA[k] = (telA[k] || 0) + 1));
     const topA = Object.entries(telA).sort((x, y) => y[1] - x[1]).slice(0, 5);
-    const periodiek = opties.metPeriodiek ? (normPaspoort(paspoort).reflecties || []).filter(r => inP(r.datum)) : [];
+    const ppInP = (normPaspoort(paspoort).reflecties || []).filter(r => inP(r.datum)).sort((x, y) => String(x.datum).localeCompare(String(y.datum)));
+    const periodiek = opties.metPeriodiek ? ppInP : [];
+    const fbOpm = opties.metFeedback ? ppInP.map(r => (r.feedback?.tekst || '').trim()).filter(Boolean).join('\n\n') : '';
     let h = `<section class="blad">
       <header><span class="logo">🦘 Kangoeroe-Kluis</span><span class="kop-naam">${esc(leerling.voornaam)} ${esc(leerling.naam)}${leerling.klas ? ' · ' + esc(leerling.klas) : ''}</span><span class="titel">Terugblik</span></header>
       <p class="periode"><b>Periode:</b> ${fd(van)} – ${fd(tot)}</p>
@@ -112,8 +114,8 @@ function terugblikHTML(lijst, opties = {}) {
     if (periodiek.length) h += `<h3>Reflecties in het paspoort</h3>` + periodiek.map(r => `<div class="refl">
         <div class="r-kop"><b>${esc(PERIODES[r.periode] || '')} · ${esc(r.schooljaar)}</b><span class="r-dat">${fk(r.datum)}</span><span class="r-gv">${r.motivatie ? 'motivatie ' + GEVOEL[r.motivatie - 1] : ''}</span></div>
         ${REFLECTIEVRAGEN.filter(([k]) => r[k]).map(([k, l]) => `<p><b>${esc(l)}</b> ${esc(r[k])}</p>`).join('')}
-        ${r.feedback?.tekst ? `<p class="reactie"><b>💬 Leerkracht:</b> ${esc(r.feedback.tekst)}</p>` : ''}</div>`).join('');
-    h += `<div class="slot"><div class="kader"><b>Opmerking van de leerkracht</b>${lijnen(3)}</div>
+        ${r.feedback?.tekst && !fbOpm ? `<p class="reactie"><b>💬 Leerkracht:</b> ${esc(r.feedback.tekst)}</p>` : ''}</div>`).join('');
+    h += `<div class="slot"><div class="kader"><b>Opmerking van de leerkracht</b>${fbOpm ? `<div class="fbtekst">${esc(fbOpm)}</div>${lijnen(1)}` : lijnen(3)}</div>
         <div class="kader"><b>Reactie van de ouders</b>${lijnen(3)}</div>
         <div class="handtekening"><span>Handtekening leerkracht: ……………………</span><span>Handtekening ouder: ……………………</span></div></div>
     </section>`;
@@ -141,7 +143,8 @@ header { display: flex; align-items: flex-end; gap: 4mm; border-bottom: .8mm sol
 .refl { border-left: 1.2mm solid #000; padding: 1mm 0 1mm 3mm; margin: 0 0 2.5mm; break-inside: avoid; }
 .r-kop { display: flex; gap: 2.5mm; align-items: baseline; flex-wrap: wrap; } .r-dat { margin-left: auto; font-size: 8.5pt; } .r-gv { font-size: 9pt; font-weight: 700; } .thema { font-size: 8.5pt; color: #333; }
 .feit { font-size: 8.3pt; color: #333; } .refl p { margin: .6mm 0; } .refl p b { font-size: 9pt; }
-.reactie { background: #eee; border-radius: 1.5mm; padding: .8mm 2mm; }
+.fbtekst { white-space: pre-line; margin-top: 1.5mm; font-size: 9.5pt; }
+.reactie { white-space: pre-line; background: #eee; border-radius: 1.5mm; padding: .8mm 2mm; }
 .leeg { font-style: italic; color: #444; } h3 { font-size: 11pt; margin: 4mm 0 2mm; border-bottom: .3mm solid #000; }
 .slot { break-inside: avoid; margin-top: 4mm; } .lijn { border-bottom: .3mm solid #666; height: 7.5mm; }
 .handtekening { display: flex; justify-content: space-between; font-size: 9pt; margin-top: 3mm; }

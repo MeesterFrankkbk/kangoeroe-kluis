@@ -63,7 +63,7 @@ Leerkrachtenscherm → 💭 Reflecties → **🛂 Reflecties in het paspoort · 
 - **Voor meerdere leerlingen tegelijk:** vink leerlingen aan (of "alle ingevulde" / "wie nog geen feedback heeft"), klik op zinnen of typ er zelf, en klik op "Toevoegen … en bewaren". Wat er al stond, blijft staan; dezelfde zin komt er nooit dubbel bij. {naam} wordt de voornaam van elke leerling.
 - Met "＋ eigen zin" bewaar je je eigen standaardzinnen (op deze computer).
 - Klik op "↻ Nieuwe reflecties ophalen" wanneer leerlingen net hun reflectie invulden.
-- De leerling ziet de feedback meteen in het paspoort; ze staat ook op het afgedrukte paspoort. Eerdere feedback blijft bewaard (als "andere opmerking").
+- De leerling ziet de feedback meteen in het paspoort; ze staat ook op het afgedrukte paspoort. Op de **Terugblik** (💭 Reflecties → Korte reflecties na een spel → Periodiek overzicht afdrukken) komt ze automatisch bij "Opmerking van de leerkracht", als de reflectie in de gekozen periode valt (vinkje "met mijn feedback"). Eerdere feedback blijft bewaard (als "andere opmerking").
 
 ## 🎲 Denkspellen
 Een eigen tabblad, meteen na Logica, met tien spellen. Ook hier vijf niveaus en de meesterproef (drie keer diamant na elkaar, zonder hint). Elke leerling vergelijkt zich met zichzelf.

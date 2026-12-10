@@ -803,18 +803,18 @@ function srefTab() {
         x.g.map((n, i) => el('td', { class: i === 0 && n >= 3 && n >= x.e.length / 2 ? 'signaal' : '' }, String(n))),
         el('td', {}, String(x.over)), el('td', {}, x.open ? el('b', {}, String(x.open)) : '0'), el('td', {}, x.r.length ? fmtDatum(x.r.reduce((m, y) => y.datum > m ? y.datum : m, '')) : '–'))))));
   /* afdrukken */
-  const metMed = el('input', { type: 'checkbox', checked: true }), metPp = el('input', { type: 'checkbox', checked: true }), metRe = el('input', { type: 'checkbox', checked: true }), alleenMet = el('input', { type: 'checkbox', checked: true });
+  const metMed = el('input', { type: 'checkbox', checked: true }), metPp = el('input', { type: 'checkbox', checked: true }), metRe = el('input', { type: 'checkbox', checked: true }), metFb = el('input', { type: 'checkbox', checked: true }), alleenMet = el('input', { type: 'checkbox', checked: true });
   const wie = () => (f.leerling ? ll.filter(l => l.id === f.leerling) : ll);
   wrap.append(el('div', { class: 'blok', style: 'margin-top:1.2rem' }, el('h3', {}, '🖨 Periodiek overzicht afdrukken (voor het coachgesprek of voor de ouders)'),
     el('p', { class: 'stil' }, `Eén blad per leerling met de reflecties van ${lokaalDatum(f.van).toLocaleDateString('nl-BE')} tot ${lokaalDatum(f.tot).toLocaleDateString('nl-BE')}, een korte samenvatting en ruimte voor een opmerking en de handtekening van de ouders. Overgeslagen reflecties komen er niet op.`),
     el('div', { class: 'rij-acties' },
       el('label', { class: 'vink' }, metMed, ' met oefentijd en nieuwe medailles'), el('label', { class: 'vink' }, metPp, ' met de reflecties uit het paspoort'),
-      el('label', { class: 'vink' }, metRe, ' met mijn reacties'), f.leerling ? null : el('label', { class: 'vink' }, alleenMet, ' alleen leerlingen met reflecties')),
+      el('label', { class: 'vink' }, metRe, ' met mijn reacties'), el('label', { class: 'vink' }, metFb, ' met mijn feedback (sterktes en groeipunten) bij "Opmerking van de leerkracht"'), f.leerling ? null : el('label', { class: 'vink' }, alleenMet, ' alleen leerlingen met reflecties')),
     el('div', { class: 'rij-acties' }, el('button', { class: 'knop', onclick: () => {
       let lijst = wie().map(l => ({ leerling: l, srefs: alleSrefs()[l.id] || [], resultaten: S.data.resultaten[l.id] || [], paspoort: S.paspoorten?.[l.id] }));
-      if (!f.leerling && alleenMet.checked) lijst = lijst.filter(x => x.srefs.some(r => inP(r) && !r.overgeslagen));
+      if (!f.leerling && alleenMet.checked) lijst = lijst.filter(x => x.srefs.some(r => inP(r) && !r.overgeslagen) || (x.paspoort?.reflecties || []).some(r => inP(r) && (r.feedback || metPp.checked)));
       if (!lijst.length) { alert('Geen leerlingen met reflecties in deze periode.'); return; }
-      drukTerugblik(lijst, { van: f.van, tot: f.tot, metMedailles: metMed.checked, metPeriodiek: metPp.checked, metReactie: metRe.checked });
+      drukTerugblik(lijst, { van: f.van, tot: f.tot, metMedailles: metMed.checked, metPeriodiek: metPp.checked, metReactie: metRe.checked, metFeedback: metFb.checked });
     } }, f.leerling ? `🖨 Terugblik van ${namen[f.leerling]?.voornaam || ''}` : `🖨 Terugblik van ${S.klas ? 'klas ' + S.klas : 'alle leerlingen'}`))));
   /* de reflecties zelf */
   const kaarten = wie().flatMap(l => vanL(l).map(r => ({ l, r })))
@@ -1022,7 +1022,7 @@ function ppFeedbackTab() {
       el('select', { class: 'veld', onchange: e => { f.sj = e.target.value; f.sel.clear(); teken(); } }, jaren.map(j => el('option', { value: j, selected: f.sj === j }, 'schooljaar ' + j))),
       el('label', { class: 'vink' }, el('input', { type: 'checkbox', checked: f.alleenZonder, onchange: e => { f.alleenZonder = e.target.checked; teken(); } }), ' alleen wie nog geen feedback kreeg'),
       el('button', { class: 'knop tweede klein', onclick: async e => { e.target.disabled = true; e.target.textContent = 'Laden…'; try { S.paspoorten = (await api('lk-paspoorten')).paspoorten || {}; } catch (err) { alert(err.message); } teken(); } }, '↻ Nieuwe reflecties ophalen')),
-    el('p', { class: 'stil', style: 'margin:.4rem 0 0' }, `${ingevuld.length} van de ${ll.length} leerlingen${S.klas ? ' van ' + S.klas : ''} vulden deze reflectie in · ${ingevuld.filter(x => x.r.feedback).length} kregen al feedback. Je feedback verschijnt meteen in hun paspoort (ook op het afgedrukte paspoort).`)));
+    el('p', { class: 'stil', style: 'margin:.4rem 0 0' }, `${ingevuld.length} van de ${ll.length} leerlingen${S.klas ? ' van ' + S.klas : ''} vulden deze reflectie in · ${ingevuld.filter(x => x.r.feedback).length} kregen al feedback. Je feedback verschijnt meteen in hun paspoort, op het afgedrukte paspoort én bij "Opmerking van de leerkracht" op de Terugblik (korte reflecties na een spel → Periodiek overzicht afdrukken).`)));
 
   /* ---- meerdere leerlingen tegelijk ---- */
   const selecteerbaar = ingevuld;
