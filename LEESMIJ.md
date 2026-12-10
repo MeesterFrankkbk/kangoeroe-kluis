@@ -56,6 +56,15 @@ Het paspoort volgt een leerling 3 schooljaren lang:
 Leerlingen vullen dit in via het tabblad **🛂 Mijn paspoort**. Jij ziet het paspoort onderaan bij elke leerling in het overzicht en schrijft daar feedback bij de reflecties.
 Afdrukken doe je via **Leerlingen & codes → Kangoeroe-paspoorten afdrukken**. De afdruk is gemaakt voor zwart-wit: dikke lijnen, behaalde medailles met een dikke rand. Kies in het afdrukvenster: A4, marges Standaard, schaal 100 %, koptekst en voettekst uit. Het medailleblad schaalt zichzelf naar één A4, ook als er onderdelen bijkomen. Vink *alleen de jaarbladen* aan om bij de start van een nieuw schooljaar enkel de jaarbladen bij te drukken.
 
+### Feedback geven op de reflecties (sterktes en groeipunten)
+Leerkrachtenscherm → 💭 Reflecties → **🛂 Reflecties in het paspoort · feedback geven**.
+- Kies de periode (bv. Periode 1) en eventueel bovenaan een klas. Je ziet per leerling de reflectie naast drie vakjes: 💪 Sterktes, 🌱 Groeipunten en een andere opmerking.
+- **Per leerling:** typ zelf of kies een zin bij "＋ zin kiezen…" en klik op 💾 Bewaar (of onderaan op "Bewaar alle wijzigingen").
+- **Voor meerdere leerlingen tegelijk:** vink leerlingen aan (of "alle ingevulde" / "wie nog geen feedback heeft"), klik op zinnen of typ er zelf, en klik op "Toevoegen … en bewaren". Wat er al stond, blijft staan; dezelfde zin komt er nooit dubbel bij. {naam} wordt de voornaam van elke leerling.
+- Met "＋ eigen zin" bewaar je je eigen standaardzinnen (op deze computer).
+- Klik op "↻ Nieuwe reflecties ophalen" wanneer leerlingen net hun reflectie invulden.
+- De leerling ziet de feedback meteen in het paspoort; ze staat ook op het afgedrukte paspoort. Eerdere feedback blijft bewaard (als "andere opmerking").
+
 ## 🎲 Denkspellen
 Een eigen tabblad, meteen na Logica, met tien spellen. Ook hier vijf niveaus en de meesterproef (drie keer diamant na elkaar, zonder hint). Elke leerling vergelijkt zich met zichzelf.
 

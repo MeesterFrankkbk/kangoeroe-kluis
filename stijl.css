@@ -989,3 +989,22 @@ body.live .knoppenrij { justify-content: center; }
 .sk-vak.vloer { background: #EFE6D6; cursor: pointer; } .sk-vak.doel { background: #E3F2EE; } .sk-vak.tip { box-shadow: inset 0 0 0 4px var(--oranje); }
 .sk-doel { color: var(--teal); font-size: 1.5rem; } .sk-kist.op { filter: drop-shadow(0 0 5px #2ECC71) saturate(1.4); } .sk-kist.vast { filter: grayscale(.6) drop-shadow(0 0 4px #E53935); }
 .sk-speler { line-height: 1; }
+
+/* ---- feedback op paspoort-reflecties (leerkracht) ---- */
+.fb-twee { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } @media (max-width: 800px) { .fb-twee { grid-template-columns: 1fr; } }
+.fb-lbl { font-weight: 700; color: var(--teal); display: block; margin: .3rem 0 .2rem; }
+.fb-lblrij { display: flex; align-items: center; gap: .5rem; } .fb-lblrij .fb-lbl { flex: 1; } .fb-kies { max-width: 15rem; font-size: .85rem; padding: .2rem .4rem; }
+.fb-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .4rem; }
+.fb-chip { display: inline-flex; border: 1.5px solid var(--lijn); border-radius: 999px; background: #fff; overflow: hidden; font-size: .82rem; }
+.fb-chip button { border: 0; background: none; padding: .2rem .6rem; cursor: pointer; font: inherit; color: inherit; } .fb-chip button:hover { background: var(--hint-l); }
+.fb-chip.eigen { border-color: var(--teal); } .fb-chip .fb-x { padding: .2rem .45rem; color: #999; } button.fb-chip.nieuw { padding: .2rem .7rem; cursor: pointer; color: var(--teal); font-weight: 700; border-style: dashed; }
+.fb-lijst { display: grid; gap: .8rem; }
+.fb-kaart { border: 1.5px solid var(--lijn); border-radius: 12px; padding: .7rem 1rem; background: #fff; } .fb-kaart.gekozen { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15,85,90,.12); }
+.fb-kaart.leeg { opacity: .6; padding: .45rem 1rem; }
+.fb-kop { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: .3rem; } .fb-naam { flex: 1; min-width: 10rem; }
+.fb-refl p { margin: .25rem 0; font-size: .92rem; } .fb-refl p b { color: var(--teal); }
+.fb-velden textarea { width: 100%; }
+.fb-status { font-size: .8rem; font-weight: 700; border-radius: 999px; padding: .15rem .6rem; white-space: nowrap; }
+.fb-status.groen { background: #e2f5e8; color: #1d6b35; } .fb-status.oranje { background: #fdeedd; color: #a3530b; } .fb-status.geel { background: #fff4c2; color: #7a5b00; } .fb-status.grijs { background: #eee; color: #777; }
+.fb-balk { position: sticky; bottom: 0; background: var(--papier); padding: .7rem 0; display: flex; gap: .8rem; align-items: center; border-top: 1.5px solid var(--lijn); margin-top: 1rem; z-index: 5; }
+.fb-tekst { white-space: pre-line; }

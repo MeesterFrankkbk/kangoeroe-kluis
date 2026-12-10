@@ -772,7 +772,7 @@ function srefBlok(l) {
   return wrap;
 }
 const rfStand = () => { const tot = new Date(), van = new Date(); van.setDate(van.getDate() - 13); return { van: isoDag(van), tot: isoDag(tot), leerling: '', open: false, gevoel: 0, overgeslagen: false }; };
-function reflectieTab() {
+function srefTab() {
   S.rf = S.rf || rfStand();
   const f = S.rf;
   const namen = Object.fromEntries(S.data.leerlingen.map(l => [l.id, l]));
@@ -948,5 +948,150 @@ function quizTab() {
       groep('nee').length ? el('details', {}, el('summary', {}, `✖ Afgekeurd (${groep('nee').length})`), ...groep('nee').map(kaart)) : null);
   };
   laadQ();
+  return wrap;
+}
+
+/* ================= Feedback op de reflecties in het paspoort (per periode) =================
+   Bewaart via dezelfde 'lk-feedback'-actie als voorheen, als gewone tekst bij de reflectie.
+   Sterktes en groeipunten krijgen een kopje in die tekst; oude feedback zonder kopje blijft "andere opmerking". */
+const FB_ZINNEN = {
+  sterk: ['Je zet door wanneer iets moeilijk wordt.', 'Je kiest bewust voor uitdaging.', 'Je kijkt eerlijk naar je eigen leren.', 'Je zoekt zelf een slimme aanpak.', 'Je werkt zelfstandig en geconcentreerd.', 'Je durft fouten te maken en leert eruit.', 'Je bent nieuwsgierig en stelt goede vragen.', 'Je helpt en inspireert je klasgenoten.', 'Je legt goed uit hoe je iets aanpakte.', 'Je haalde mooie medailles, knap gedaan {naam}!'],
+  groei: ['Durf een moeilijker niveau of de meesterproef te kiezen.', 'Plan eerst je aanpak voor je begint.', 'Vraag hulp of een hint wanneer je echt vastzit.', 'Zet door, ook als het niet meteen lukt.', 'Kijk je werk na voor je het indient.', 'Schrijf in je reflectie concreter wat je deed.', 'Kies ook eens een uitdaging buiten je favoriete vak.', 'Maak je volgend doel klein en concreet.', 'Neem je tijd: snel is niet altijd slim.', 'Vertel wat je leerde ook eens aan een klasgenoot.'],
+};
+const FB_KOP = { sterk: '💪 Sterktes:', groei: '🌱 Groeipunten:' };
+function fbSplits(tekst) {
+  const t = String(tekst || ''), re = /^(💪 Sterktes:|🌱 Groeipunten:)[ \t]*/mg, d = []; let m;
+  while ((m = re.exec(t))) d.push({ k: m[1] === FB_KOP.sterk ? 'sterk' : 'groei', van: m.index, na: re.lastIndex });
+  const uit = { sterk: '', groei: '', extra: (d.length ? t.slice(0, d[0].van) : t).trim() };
+  d.forEach((x, i) => { const s = t.slice(x.na, i + 1 < d.length ? d[i + 1].van : t.length).trim(); if (s) uit[x.k] = uit[x.k] ? uit[x.k] + '\n' + s : s; });
+  return uit;
+}
+const fbSamen = ({ sterk = '', groei = '', extra = '' }) => [extra.trim(), sterk.trim() && FB_KOP.sterk + '\n' + sterk.trim(), groei.trim() && FB_KOP.groei + '\n' + groei.trim()].filter(Boolean).join('\n\n');
+const fbNaam = (zin, l) => String(zin).replace(/\{naam\}/g, l?.voornaam || '');
+const fbVoeg = (veld, zin) => { veld = String(veld || ''); const z = zin.trim(); if (!z || veld.split('\n').some(r => r.replace(/^•\s*/, '').trim() === z.replace(/^•\s*/, '').trim())) return veld; return (veld.trim() ? veld.replace(/\s+$/, '') + '\n' : '') + (/^[•\-*]/.test(z) ? z : '• ' + z); };
+function fbBank() { let b = {}; try { b = JSON.parse(localStorage.getItem('kk_fbbank_v1') || '{}'); } catch { } return { sterk: Array.isArray(b.sterk) ? b.sterk : [], groei: Array.isArray(b.groei) ? b.groei : [] }; }
+function fbBankBewaar(b) { try { localStorage.setItem('kk_fbbank_v1', JSON.stringify(b)); } catch { } }
+const fbZinnen = k => [...fbBank()[k], ...FB_ZINNEN[k]];
+let fbWaarschuwing = false;
+
+function reflectieTab() {
+  const modus = S.rfModus || 'kort';
+  const knop = (k, t) => el('button', { class: modus === k ? 'aan' : '', onclick: () => { S.rfModus = k; teken(); } }, t);
+  return el('div', {}, el('div', { class: 'tabs klein', style: 'margin-bottom:1rem' }, knop('kort', '🎮 Korte reflecties na een spel'), knop('pp', '🛂 Reflecties in het paspoort · feedback geven')),
+    modus === 'pp' ? ppFeedbackTab() : srefTab());
+}
+
+function ppFeedbackTab() {
+  const f = S.fb = S.fb || { sj: schooljaarVan(), per: periodeVan(), sel: new Set(), concept: {}, bulk: { sterk: '', groei: '' }, alleenZonder: false };
+  if (!fbWaarschuwing) { fbWaarschuwing = true; addEventListener('beforeunload', e => { if (Object.keys(S.fb?.concept || {}).length) { e.preventDefault(); e.returnValue = ''; } }); }
+  const ll = S.data.leerlingen.filter(l => !S.klas || (l.klas || '') === S.klas).sort((a, b) => (a.klas || '').localeCompare(b.klas || '', 'nl', { numeric: true }) || a.naam.localeCompare(b.naam, 'nl') || a.voornaam.localeCompare(b.voornaam, 'nl'));
+  const reflVan = l => ((S.paspoorten?.[l.id]?.reflecties) || []).filter(r => r.schooljaar === f.sj && Number(r.periode) === Number(f.per)).sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
+  const sleutel = (l, r) => l.id + '|' + r.id;
+  const huidig = (l, r) => f.concept[sleutel(l, r)] || fbSplits(r.feedback?.tekst);
+  const gewijzigd = (l, r) => !!f.concept[sleutel(l, r)] && fbSamen(f.concept[sleutel(l, r)]) !== (r.feedback?.tekst || '').trim();
+  const rijen = ll.map(l => { const rs = reflVan(l); return { l, r: rs[0], meer: rs.length - 1 }; });
+  const ingevuld = rijen.filter(x => x.r);
+  const jaren = [...new Set([schooljaarVan(), ...Object.values(S.paspoorten || {}).flatMap(p => (p?.reflecties || []).map(r => r.schooljaar))].filter(Boolean))].sort().reverse();
+  const msg = el('div', { class: 'stil', role: 'status' });
+
+  async function bewaarEen(l, r, stil) {
+    const k = sleutel(l, r), c = f.concept[k]; if (!c) return true;
+    const tekst = fbSamen(c);
+    if (tekst.length > 2000) { msg.textContent = `De feedback voor ${l.voornaam} is te lang (${tekst.length} tekens, maximum 2000).`; return false; }
+    await api('lk-feedback', { id: l.id, reflectieId: r.id, tekst });
+    const echt = (S.paspoorten[l.id].reflecties || []).find(x => x.id === r.id);
+    if (echt) echt.feedback = tekst ? { tekst, datum: new Date().toISOString() } : undefined;
+    delete f.concept[k];
+    if (!stil) msg.textContent = `Bewaard ✓ ${l.voornaam} ziet dit in het paspoort.`;
+    return true;
+  }
+  async function bewaarAlles(lijst) {
+    let ok = 0, fout = [];
+    for (const { l, r } of lijst) { try { if (await bewaarEen(l, r, true)) ok++; else fout.push(l.voornaam); } catch (e) { fout.push(`${l.voornaam} (${e.message})`); } }
+    teken(); S.fb.melding = `Bewaard bij ${ok} leerling${ok === 1 ? '' : 'en'} ✓` + (fout.length ? ` · Niet gelukt: ${fout.join(', ')}. Probeer opnieuw.` : ''); 
+    toonMelding();
+  }
+  const toonMelding = () => { const m = document.getElementById('fb-melding'); if (m && S.fb.melding) { m.textContent = S.fb.melding; S.fb.melding = ''; } };
+
+  /* ---- filters ---- */
+  const wrap = el('div');
+  wrap.append(el('div', { class: 'blok rf-filters' },
+    el('div', { class: 'rij-acties' },
+      el('b', {}, 'Reflectie van'),
+      el('select', { class: 'veld', onchange: e => { f.per = Number(e.target.value); f.sel.clear(); teken(); } }, PERIODES.map((p, i) => el('option', { value: i, selected: Number(f.per) === i }, p))),
+      el('select', { class: 'veld', onchange: e => { f.sj = e.target.value; f.sel.clear(); teken(); } }, jaren.map(j => el('option', { value: j, selected: f.sj === j }, 'schooljaar ' + j))),
+      el('label', { class: 'vink' }, el('input', { type: 'checkbox', checked: f.alleenZonder, onchange: e => { f.alleenZonder = e.target.checked; teken(); } }), ' alleen wie nog geen feedback kreeg'),
+      el('button', { class: 'knop tweede klein', onclick: async e => { e.target.disabled = true; e.target.textContent = 'Laden…'; try { S.paspoorten = (await api('lk-paspoorten')).paspoorten || {}; } catch (err) { alert(err.message); } teken(); } }, '↻ Nieuwe reflecties ophalen')),
+    el('p', { class: 'stil', style: 'margin:.4rem 0 0' }, `${ingevuld.length} van de ${ll.length} leerlingen${S.klas ? ' van ' + S.klas : ''} vulden deze reflectie in · ${ingevuld.filter(x => x.r.feedback).length} kregen al feedback. Je feedback verschijnt meteen in hun paspoort (ook op het afgedrukte paspoort).`)));
+
+  /* ---- meerdere leerlingen tegelijk ---- */
+  const selecteerbaar = ingevuld;
+  const nSel = selecteerbaar.filter(x => f.sel.has(x.l.id)).length;
+  const bulkVeld = k => { const t = el('textarea', { class: 'tekst', rows: 3, placeholder: k === 'sterk' ? 'Typ een sterkte of klik hieronder op een zin…' : 'Typ een groeipunt of klik hieronder op een zin…', oninput: e => { f.bulk[k] = e.target.value; } }); t.value = f.bulk[k]; return t; };
+  const bt = { sterk: bulkVeld('sterk'), groei: bulkVeld('groei') };
+  const chips = k => el('div', { class: 'fb-chips' }, fbZinnen(k).map(z => { const eigen = fbBank()[k].includes(z); return el('span', { class: 'fb-chip' + (eigen ? ' eigen' : '') },
+    el('button', { type: 'button', onclick: () => { f.bulk[k] = fbVoeg(bt[k].value, z); bt[k].value = f.bulk[k]; } }, z),
+    eigen ? el('button', { type: 'button', class: 'fb-x', title: 'Deze eigen zin weghalen', onclick: () => { const b = fbBank(); b[k] = b[k].filter(x => x !== z); fbBankBewaar(b); teken(); } }, '×') : null); }),
+    el('button', { type: 'button', class: 'fb-chip nieuw', onclick: () => { const z = prompt(k === 'sterk' ? 'Nieuwe zin voor sterktes ({naam} = voornaam van de leerling):' : 'Nieuwe zin voor groeipunten ({naam} = voornaam van de leerling):'); if (z && z.trim()) { const b = fbBank(); if (!b[k].includes(z.trim())) b[k].unshift(z.trim()); fbBankBewaar(b); teken(); } } }, '＋ eigen zin'));
+  wrap.append(el('div', { class: 'blok fb-bulk' },
+    el('h3', { style: 'margin-top:0' }, '👥 Voor meerdere leerlingen tegelijk'),
+    el('p', { class: 'stil' }, 'Vink hieronder de leerlingen aan, kies of typ een sterkte en/of groeipunt en klik op "Toevoegen". De zin komt erbij; wat er al stond, blijft staan. {naam} wordt de voornaam van elke leerling. Daarna kun je per leerling nog iets persoonlijks aanvullen.'),
+    el('div', { class: 'rij-acties' }, el('b', {}, 'Selecteer:'),
+      el('button', { class: 'knop tweede klein', onclick: () => { selecteerbaar.forEach(x => f.sel.add(x.l.id)); teken(); } }, 'alle ingevulde'),
+      el('button', { class: 'knop tweede klein', onclick: () => { f.sel.clear(); selecteerbaar.filter(x => !x.r.feedback).forEach(x => f.sel.add(x.l.id)); teken(); } }, 'wie nog geen feedback heeft'),
+      el('button', { class: 'knop tweede klein', onclick: () => { f.sel.clear(); teken(); } }, 'niemand'),
+      el('span', { class: 'stil' }, `${nSel} geselecteerd`)),
+    el('div', { class: 'fb-twee' },
+      el('div', {}, el('label', { class: 'fb-lbl' }, FB_KOP.sterk), bt.sterk, chips('sterk')),
+      el('div', {}, el('label', { class: 'fb-lbl' }, FB_KOP.groei), bt.groei, chips('groei'))),
+    el('div', { class: 'rij-acties' }, el('button', { class: 'knop', disabled: !nSel, onclick: async e => {
+      const s = f.bulk.sterk.trim(), g = f.bulk.groei.trim();
+      if (!s && !g) { alert('Typ of kies eerst een sterkte of groeipunt.'); return; }
+      const doel = selecteerbaar.filter(x => f.sel.has(x.l.id));
+      doel.forEach(({ l, r }) => { const c = { ...huidig(l, r) };
+        s.split('\n').filter(x => x.trim()).forEach(z => { c.sterk = fbVoeg(c.sterk, fbNaam(z, l)); });
+        g.split('\n').filter(x => x.trim()).forEach(z => { c.groei = fbVoeg(c.groei, fbNaam(z, l)); });
+        f.concept[sleutel(l, r)] = c; });
+      e.target.disabled = true; e.target.textContent = 'Bewaren…';
+      f.bulk = { sterk: '', groei: '' };
+      await bewaarAlles(doel);
+    } }, `➕ Toevoegen bij ${nSel} leerling${nSel === 1 ? '' : 'en'} en bewaren`), el('span', { id: 'fb-melding', class: 'stil' }))));
+
+  /* ---- per leerling ---- */
+  const ANTW = ['te makkelijk', 'makkelijk', 'precies goed', 'pittig', 'te moeilijk'];
+  const zicht = rijen.filter(x => !f.alleenZonder || (x.r && !x.r.feedback));
+  const kaarten = zicht.map(({ l, r, meer }) => {
+    if (!r) return el('div', { class: 'fb-kaart leeg' }, el('div', { class: 'fb-kop' }, el('span', { class: 'fb-naam' }, el('b', {}, l.naam), ' ', l.voornaam, l.klas ? el('span', { class: 'stil' }, ' · ' + l.klas) : ''), el('span', { class: 'fb-status grijs' }, 'nog niet ingevuld')));
+    const k = sleutel(l, r), c = huidig(l, r);
+    const status = () => gewijzigd(l, r) ? ['geel', '✏️ nog niet bewaard'] : r.feedback ? ['groen', '✅ feedback gegeven'] : ['oranje', '⏳ nog geen feedback'];
+    const [sk, st] = status(); const stEl = el('span', { class: 'fb-status ' + sk }, st);
+    const kaartMsg = el('span', { class: 'stil' });
+    const zet = (veld, w) => { f.concept[k] = { ...huidig(l, r), [veld]: w }; const [a, b] = status(); stEl.className = 'fb-status ' + a; stEl.textContent = b; teller(); };
+    const veld = (naam, lbl, ph, rows) => { const t = el('textarea', { class: 'tekst', rows, placeholder: ph, oninput: e => zet(naam, e.target.value) }); t.value = c[naam]; 
+      const kies = naam === 'extra' ? null : el('select', { class: 'veld fb-kies', onchange: e => { if (!e.target.value) return; t.value = fbVoeg(t.value, fbNaam(e.target.value, l)); zet(naam, t.value); e.target.value = ''; } }, el('option', { value: '' }, '＋ zin kiezen…'), fbZinnen(naam).map(z => el('option', { value: z }, fbNaam(z, l))));
+      return el('div', {}, el('div', { class: 'fb-lblrij' }, el('label', { class: 'fb-lbl' }, lbl), kies), t); };
+    return el('div', { class: 'fb-kaart' + (f.sel.has(l.id) ? ' gekozen' : '') },
+      el('div', { class: 'fb-kop' },
+        el('label', { class: 'vink' }, el('input', { type: 'checkbox', checked: f.sel.has(l.id), onchange: e => { e.target.checked ? f.sel.add(l.id) : f.sel.delete(l.id); teken(); } })),
+        el('span', { class: 'fb-naam' }, el('b', {}, l.naam), ' ', l.voornaam, l.klas ? el('span', { class: 'stil' }, ' · ' + l.klas) : ''),
+        el('span', { class: 'stil' }, `${r.motivatie ? 'motivatie ' + GEVOEL[r.motivatie - 1] : ''}${r.uitdaging ? ' · uitdaging: ' + ANTW[r.uitdaging - 1] : ''}${meer > 0 ? ` · nog ${meer} andere reflectie${meer > 1 ? 's' : ''} in deze periode` : ''}`), stEl),
+      el('div', { class: 'fb-twee' },
+        el('div', { class: 'fb-refl' }, REFLECTIEVRAGEN.filter(([q]) => r[q]).map(([q, t]) => el('p', {}, el('b', {}, t + ' '), r[q])), REFLECTIEVRAGEN.some(([q]) => r[q]) ? null : el('p', { class: 'stil' }, '(geen tekst ingevuld)')),
+        el('div', { class: 'fb-velden' },
+          veld('sterk', FB_KOP.sterk, 'Wat doet deze kangoeroe goed?', 2),
+          veld('groei', FB_KOP.groei, 'Waar kan deze kangoeroe nog in groeien?', 2),
+          veld('extra', '💬 Andere opmerking (mag leeg blijven)', '', 1),
+          el('div', { class: 'knoppenrij' }, el('button', { class: 'knop klein', onclick: async () => {
+            if (!f.concept[k]) { kaartMsg.textContent = 'Er is niets gewijzigd.'; return; }
+            if (!fbSamen(f.concept[k]) && r.feedback && !confirm(`Alle feedback voor ${l.voornaam} wissen?`)) return;
+            try { if (await bewaarEen(l, r)) { kaartMsg.textContent = 'Bewaard ✓'; const [a, b] = status(); stEl.className = 'fb-status ' + a; stEl.textContent = b; teller(); } } catch (e) { kaartMsg.textContent = e.message; }
+          } }, '💾 Bewaar'), kaartMsg))));
+  });
+  const alleKnop = el('button', { class: 'knop', onclick: () => bewaarAlles(rijen.filter(x => x.r && f.concept[sleutel(x.l, x.r)])) });
+  const balk = el('div', { class: 'fb-balk' }, alleKnop, el('span', { class: 'stil' }, 'Je wijzigingen zijn pas zichtbaar voor de leerlingen als ze bewaard zijn.'));
+  function teller() { const n = rijen.filter(x => x.r && gewijzigd(x.l, x.r)).length; alleKnop.textContent = `💾 Bewaar alle wijzigingen (${n})`; balk.style.display = n ? '' : 'none'; }
+  teller();
+  wrap.append(el('h2', {}, 'Per leerling'), msg, kaarten.length ? el('div', { class: 'fb-lijst' }, kaarten) : el('p', { class: 'stil' }, f.alleenZonder ? 'Iedereen die de reflectie invulde, kreeg al feedback. 🎉' : 'Geen leerlingen in deze klas.'), balk);
+  setTimeout(toonMelding, 0);
   return wrap;
 }
