@@ -67,6 +67,9 @@ Leerkrachtenscherm → 💭 Reflecties → **🛂 Reflecties in het paspoort · 
 - Klik op "↻ Nieuwe reflecties ophalen" wanneer leerlingen net hun reflectie invulden.
 - De leerling ziet de feedback meteen in het paspoort; ze staat ook op het afgedrukte paspoort. Op de **Terugblik** (💭 Reflecties → Korte reflecties na een spel → Periodiek overzicht afdrukken) komt ze automatisch bij "Opmerking van de leerkracht", als de reflectie in de gekozen periode valt (vinkje "met mijn feedback"). Eerdere feedback blijft bewaard (als "andere opmerking").
 
+### Het paspoort wordt veilig bewaard
+Wat een leerling in het paspoort invult, wordt eerst op de computer bewaard en daarna naar de server gestuurd. Lukte dat niet (geen verbinding, of meteen afgemeld na het bewaren), dan blijft het op die computer staan. Meldt de leerling zich later opnieuw aan op **dezelfde computer** en opent hij het paspoort, dan wordt het automatisch samengevoegd en alsnog doorgestuurd. Er wordt daarbij alleen iets toegevoegd, nooit iets gewist.
+
 ## 🎲 Denkspellen
 Een eigen tabblad, meteen na Logica, met tien spellen. Ook hier vijf niveaus en de meesterproef (drie keer diamant na elkaar, zonder hint). Elke leerling vergelijkt zich met zichzelf.
 

@@ -190,7 +190,7 @@ function kop() {
     el('button', { onclick: () => verlaatSpel(toonMijn) }, 'Mijn resultaten'),
     el('button', { onclick: () => verlaatSpel(afmelden) }, 'Afmelden'));
 }
-function afmelden() { if (vraagReflectie(afmelden)) return; sessie.set(null); S.wie = null; S.resultaten = []; kop(); toonLogin(); }
+function afmelden() { if (vraagReflectie(afmelden)) return; paspoortNuSturen(); sessie.set(null); S.wie = null; S.resultaten = []; kop(); toonLogin(); }
 
 /* ---------- start ---------- */
 async function start() {
@@ -549,22 +549,68 @@ function toonToets(toets, antwoorden, serverNu) {
 /* ---------- Kangoeroe-paspoort ---------- */
 let PP = null, PP_VAN = null, ppTimer = null;
 const ppMelding = () => document.getElementById('pp-melding');
+/* Het paspoort wordt eerst op deze computer bewaard (met _wacht = nog niet bij de server) en daarna naar de server gestuurd.
+   Lukte dat niet (geen verbinding, te snel afgemeld …), dan wordt die lokale kopie bij de volgende aanmelding op deze computer
+   samengevoegd met wat op de server staat en alsnog doorgestuurd. Samenvoegen voegt alleen toe: niets wordt gewist. */
+let ppWacht = null;
+const ppLeeg = v => v == null || v === '' || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+function ppSamen(srv, lok, lokWint) {
+  if (srv && lok && typeof srv === 'object' && typeof lok === 'object' && !Array.isArray(srv) && !Array.isArray(lok)) {
+    const uit = { ...srv };
+    for (const k of Object.keys(lok)) uit[k] = k === 'reflecties' ? ppReflSamen(srv[k], lok[k], lokWint) : ppSamen(srv[k], lok[k], lokWint);
+    return uit;
+  }
+  if (ppLeeg(srv)) return ppLeeg(lok) ? srv : lok;
+  return lokWint && !ppLeeg(lok) ? lok : srv;
+}
+function ppReflSamen(srv, lok, lokWint) {
+  const uit = (Array.isArray(srv) ? srv : []).map(r => ({ ...r }));
+  for (const r of (Array.isArray(lok) ? lok : [])) {
+    if (!r || !r.id) continue;
+    const i = uit.findIndex(x => x.id === r.id);
+    if (i < 0) uit.push({ ...r }); else if (lokWint) uit[i] = { ...r, feedback: uit[i].feedback };
+  }
+  return uit;
+}
 async function laadPaspoort() {
   if (PP && PP_VAN === S.wie.id) return;
-  PP = null;
-  if (S.online) { try { PP = (await api('paspoort', sleutel())).paspoort; } catch { } }
-  PP = normPaspoort(PP || opslag.get('kk_pp_' + S.wie.id, null)); PP_VAN = S.wie.id;
+  PP = null; let srv = null, ok = false;
+  if (S.online) { try { srv = (await api('paspoort', sleutel())).paspoort; ok = true; } catch { } }
+  const lok = opslag.get('kk_pp_' + S.wie.id, null);
+  if (ok && lok) {
+    const s2 = normPaspoort(srv), l2 = normPaspoort(lok); delete l2._wacht;
+    const samen = ppSamen(s2, l2, !!lok._wacht); delete samen._wacht;
+    PP = normPaspoort(samen); PP_VAN = S.wie.id;
+    const ontbrak = JSON.stringify(samen) !== JSON.stringify(s2);
+    if (ontbrak) bewaarPaspoort(); else if (lok._wacht) opslag.set('kk_pp_' + S.wie.id, PP);
+    return;
+  }
+  PP = normPaspoort(srv || lok); delete PP._wacht; PP_VAN = S.wie.id;
+}
+async function stuurPaspoort(k, pp) {
+  ppWacht = null;
+  try {
+    const kopie = { ...pp }; delete kopie._wacht;
+    const r = await api('paspoort-bewaar', { ...k, paspoort: kopie });
+    if (!ppWacht) {
+      if (PP === pp) { PP.reflecties = r.paspoort.reflecties; delete PP._wacht; }
+      opslag.set('kk_pp_' + k.id, r.paspoort);
+    }
+    if (ppMelding()) ppMelding().textContent = 'Bewaard ✓';
+  } catch { if (ppMelding()) ppMelding().textContent = '⚠ Nog niet bij je leerkracht: geen verbinding. Het staat veilig op deze computer en wordt later doorgestuurd.'; }
 }
 function bewaarPaspoort() {
-  opslag.set('kk_pp_' + S.wie.id, PP);
+  if (!S.wie || !PP) return;
+  PP._wacht = true; opslag.set('kk_pp_' + S.wie.id, PP);
   const m = ppMelding(); if (m) m.textContent = 'Bewaren…';
-  if (!S.online) { if (m) m.textContent = 'Bewaard op deze computer ✓'; return; }
+  if (!S.online) { setTimeout(() => { if (ppMelding()) ppMelding().textContent = 'Bewaard op deze computer ✓ (wordt doorgestuurd zodra er verbinding is)'; }, 50); return; }
   clearTimeout(ppTimer);
-  ppTimer = setTimeout(async () => {
-    try { const r = await api('paspoort-bewaar', { ...sleutel(), paspoort: PP }); PP.reflecties = r.paspoort.reflecties; if (ppMelding()) ppMelding().textContent = 'Bewaard ✓'; }
-    catch { if (ppMelding()) ppMelding().textContent = '⚠ Niet bewaard: geen verbinding. Probeer later opnieuw.'; }
-  }, 700);
+  const k = { id: S.wie.id, pin: S.wie.pin }, pp = PP;
+  ppWacht = () => stuurPaspoort(k, pp);
+  ppTimer = setTimeout(() => ppWacht && ppWacht(), 700);
 }
+function paspoortNuSturen() { if (ppWacht) { clearTimeout(ppTimer); ppWacht(); } }
+addEventListener('pagehide', paspoortNuSturen);
 async function toonPaspoort() {
   await laadPaspoort();
   const doos = document.getElementById('pp'); if (!doos) return;

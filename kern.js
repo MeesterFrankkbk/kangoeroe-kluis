@@ -232,4 +232,9 @@ if (typeof module !== 'undefined') module.exports = { U, NIVEAUS, SPELLEN };
 const naamIsNummer = s => /^\s*\d+\s*$/.test(String(s ?? ''));
 function roepnaam(l) { const v = String(l?.voornaam || '').trim(), n = String(l?.naam || '').trim(); if (v && !naamIsNummer(v)) return v; if (n && !naamIsNummer(n)) return n; return v || n; }
 function drukNaam(l) { const d = [l?.voornaam, l?.naam].map(x => String(x || '').trim()).filter(x => x && !naamIsNummer(x)); return d.length ? d.join(' ') : [l?.voornaam, l?.naam].filter(Boolean).join(' '); }
-const metNaam = (tekst, l) => String(tekst ?? '').replace(/\{\s*naam\s*\}/gi, roepnaam(l));
+function metNaam(tekst, l) {
+  const rn = roepnaam(l); let t = String(tekst ?? '').replace(/\{\s*naam\s*\}/gi, () => rn);
+  /* een nummer dat als naam in de tekst terechtkwam (bv. 4623), wordt bij het tonen de voornaam */
+  for (const x of [l?.voornaam, l?.naam]) { const n = String(x || '').trim(); if (naamIsNummer(n) && n !== rn) t = t.replace(new RegExp('(^|\\D)' + n + '(?!\\d)', 'g'), (m, voor) => voor + rn); }
+  return t;
+}
