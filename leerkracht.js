@@ -967,7 +967,7 @@ function fbSplits(tekst) {
   return uit;
 }
 const fbSamen = ({ sterk = '', groei = '', extra = '' }) => [extra.trim(), sterk.trim() && FB_KOP.sterk + '\n' + sterk.trim(), groei.trim() && FB_KOP.groei + '\n' + groei.trim()].filter(Boolean).join('\n\n');
-const fbNaam = (zin, l) => String(zin).replace(/\{naam\}/g, l?.voornaam || '');
+const fbNaam = (zin, l) => metNaam(zin, l);
 const fbVoeg = (veld, zin) => { veld = String(veld || ''); const z = zin.trim(); if (!z || veld.split('\n').some(r => r.replace(/^•\s*/, '').trim() === z.replace(/^•\s*/, '').trim())) return veld; return (veld.trim() ? veld.replace(/\s+$/, '') + '\n' : '') + (/^[•\-*]/.test(z) ? z : '• ' + z); };
 function fbBank() { let b = {}; try { b = JSON.parse(localStorage.getItem('kk_fbbank_v1') || '{}'); } catch { } return { sterk: Array.isArray(b.sterk) ? b.sterk : [], groei: Array.isArray(b.groei) ? b.groei : [] }; }
 function fbBankBewaar(b) { try { localStorage.setItem('kk_fbbank_v1', JSON.stringify(b)); } catch { } }
@@ -997,17 +997,17 @@ function ppFeedbackTab() {
   async function bewaarEen(l, r, stil) {
     const k = sleutel(l, r), c = f.concept[k]; if (!c) return true;
     const tekst = fbSamen(c);
-    if (tekst.length > 2000) { msg.textContent = `De feedback voor ${l.voornaam} is te lang (${tekst.length} tekens, maximum 2000).`; return false; }
+    if (tekst.length > 2000) { msg.textContent = `De feedback voor ${roepnaam(l)} is te lang (${tekst.length} tekens, maximum 2000).`; return false; }
     await api('lk-feedback', { id: l.id, reflectieId: r.id, tekst });
     const echt = (S.paspoorten[l.id].reflecties || []).find(x => x.id === r.id);
     if (echt) echt.feedback = tekst ? { tekst, datum: new Date().toISOString() } : undefined;
     delete f.concept[k];
-    if (!stil) msg.textContent = `Bewaard ✓ ${l.voornaam} ziet dit in het paspoort.`;
+    if (!stil) msg.textContent = `Bewaard ✓ ${roepnaam(l)} ziet dit in het paspoort.`;
     return true;
   }
   async function bewaarAlles(lijst) {
     let ok = 0, fout = [];
-    for (const { l, r } of lijst) { try { if (await bewaarEen(l, r, true)) ok++; else fout.push(l.voornaam); } catch (e) { fout.push(`${l.voornaam} (${e.message})`); } }
+    for (const { l, r } of lijst) { try { if (await bewaarEen(l, r, true)) ok++; else fout.push(roepnaam(l)); } catch (e) { fout.push(`${roepnaam(l)} (${e.message})`); } }
     teken(); S.fb.melding = `Bewaard bij ${ok} leerling${ok === 1 ? '' : 'en'} ✓` + (fout.length ? ` · Niet gelukt: ${fout.join(', ')}. Probeer opnieuw.` : ''); 
     toonMelding();
   }
@@ -1020,6 +1020,7 @@ function ppFeedbackTab() {
       el('b', {}, 'Reflectie van'),
       el('select', { class: 'veld', onchange: e => { f.per = Number(e.target.value); f.sel.clear(); teken(); } }, PERIODES.map((p, i) => el('option', { value: i, selected: Number(f.per) === i }, p))),
       el('select', { class: 'veld', onchange: e => { f.sj = e.target.value; f.sel.clear(); teken(); } }, jaren.map(j => el('option', { value: j, selected: f.sj === j }, 'schooljaar ' + j))),
+      el('input', { class: 'veld', type: 'search', placeholder: '🔎 Zoek een leerling…', value: f.zoek || '', style: 'max-width:13rem', oninput: e => { f.zoek = e.target.value; clearTimeout(f._zt); f._zt = setTimeout(() => { teken(); const z = document.querySelector('.rf-filters input[type=search]'); if (z) { z.focus(); z.setSelectionRange(z.value.length, z.value.length); } }, 250); } }),
       el('label', { class: 'vink' }, el('input', { type: 'checkbox', checked: f.alleenZonder, onchange: e => { f.alleenZonder = e.target.checked; teken(); } }), ' alleen wie nog geen feedback kreeg'),
       el('button', { class: 'knop tweede klein', onclick: async e => { e.target.disabled = true; e.target.textContent = 'Laden…'; try { S.paspoorten = (await api('lk-paspoorten')).paspoorten || {}; } catch (err) { alert(err.message); } teken(); } }, '↻ Nieuwe reflecties ophalen')),
     el('p', { class: 'stil', style: 'margin:.4rem 0 0' }, `${ingevuld.length} van de ${ll.length} leerlingen${S.klas ? ' van ' + S.klas : ''} vulden deze reflectie in · ${ingevuld.filter(x => x.r.feedback).length} kregen al feedback. Je feedback verschijnt meteen in hun paspoort, op het afgedrukte paspoort én bij "Opmerking van de leerkracht" op de Terugblik (korte reflecties na een spel → Periodiek overzicht afdrukken).`)));
@@ -1035,7 +1036,7 @@ function ppFeedbackTab() {
     el('button', { type: 'button', class: 'fb-chip nieuw', onclick: () => { const z = prompt(k === 'sterk' ? 'Nieuwe zin voor sterktes ({naam} = voornaam van de leerling):' : 'Nieuwe zin voor groeipunten ({naam} = voornaam van de leerling):'); if (z && z.trim()) { const b = fbBank(); if (!b[k].includes(z.trim())) b[k].unshift(z.trim()); fbBankBewaar(b); teken(); } } }, '＋ eigen zin'));
   wrap.append(el('div', { class: 'blok fb-bulk' },
     el('h3', { style: 'margin-top:0' }, '👥 Voor meerdere leerlingen tegelijk'),
-    el('p', { class: 'stil' }, 'Vink hieronder de leerlingen aan, kies of typ een sterkte en/of groeipunt en klik op "Toevoegen". De zin komt erbij; wat er al stond, blijft staan. {naam} wordt de voornaam van elke leerling. Daarna kun je per leerling nog iets persoonlijks aanvullen.'),
+    el('p', { class: 'stil' }, 'Vink hieronder de leerlingen aan, kies of typ een sterkte en/of groeipunt en klik op "Toevoegen". De zin komt erbij; wat er al stond, blijft staan. {naam} wordt overal (ook als je het zelf typt) de voornaam van de leerling, in het paspoort en op de afdrukken. Daarna kun je per leerling nog iets persoonlijks aanvullen.'),
     el('div', { class: 'rij-acties' }, el('b', {}, 'Selecteer:'),
       el('button', { class: 'knop tweede klein', onclick: () => { selecteerbaar.forEach(x => f.sel.add(x.l.id)); teken(); } }, 'alle ingevulde'),
       el('button', { class: 'knop tweede klein', onclick: () => { f.sel.clear(); selecteerbaar.filter(x => !x.r.feedback).forEach(x => f.sel.add(x.l.id)); teken(); } }, 'wie nog geen feedback heeft'),
@@ -1059,9 +1060,15 @@ function ppFeedbackTab() {
 
   /* ---- per leerling ---- */
   const ANTW = ['te makkelijk', 'makkelijk', 'precies goed', 'pittig', 'te moeilijk'];
-  const zicht = rijen.filter(x => !f.alleenZonder || (x.r && !x.r.feedback));
+  const zoek = (f.zoek || '').trim().toLowerCase();
+  const zicht = rijen.filter(x => (!f.alleenZonder || !x.r || !x.r.feedback) && (!zoek || `${x.l.voornaam} ${x.l.naam} ${x.l.klas || ''}`.toLowerCase().includes(zoek)));
   const kaarten = zicht.map(({ l, r, meer }) => {
-    if (!r) return el('div', { class: 'fb-kaart leeg' }, el('div', { class: 'fb-kop' }, el('span', { class: 'fb-naam' }, el('b', {}, l.naam), ' ', l.voornaam, l.klas ? el('span', { class: 'stil' }, ' · ' + l.klas) : ''), el('span', { class: 'fb-status grijs' }, 'nog niet ingevuld')));
+    if (!r) {
+      const andere = ((S.paspoorten?.[l.id]?.reflecties) || []).slice().sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
+      return el('div', { class: 'fb-kaart leeg' }, el('div', { class: 'fb-kop' }, el('span', { class: 'fb-naam' }, el('b', {}, l.naam), ' ', l.voornaam, l.klas ? el('span', { class: 'stil' }, ' · ' + l.klas) : ''), el('span', { class: 'fb-status grijs' }, `geen reflectie voor ${PERIODES[f.per]?.split(' (')[0] || 'deze periode'}`)),
+        andere.length ? el('div', { class: 'fb-andere' }, `${roepnaam(l)} bewaarde wel een reflectie bij een andere periode: `, andere.slice(0, 4).map(x => el('button', { class: 'knop tweede klein', onclick: () => { f.per = Number(x.periode); f.sj = x.schooljaar; f.zoek = ''; f.sel.clear(); teken(); } }, `${PERIODES[x.periode]?.split(' (')[0] || '?'} · ${x.schooljaar}${x.datum ? ' (ingevuld ' + new Date(x.datum).toLocaleDateString('nl-BE') + ')' : ''} → toon`)))
+          : el('div', { class: 'fb-andere' }, `${roepnaam(l)} heeft nog geen reflectie in het paspoort bewaard. Feedback geven kan zodra die reflectie bewaard is (klik dan op "↻ Nieuwe reflecties ophalen").`));
+    }
     const k = sleutel(l, r), c = huidig(l, r);
     const status = () => gewijzigd(l, r) ? ['geel', '✏️ nog niet bewaard'] : r.feedback ? ['groen', '✅ feedback gegeven'] : ['oranje', '⏳ nog geen feedback'];
     const [sk, st] = status(); const stEl = el('span', { class: 'fb-status ' + sk }, st);
@@ -1083,7 +1090,7 @@ function ppFeedbackTab() {
           veld('extra', '💬 Andere opmerking (mag leeg blijven)', '', 1),
           el('div', { class: 'knoppenrij' }, el('button', { class: 'knop klein', onclick: async () => {
             if (!f.concept[k]) { kaartMsg.textContent = 'Er is niets gewijzigd.'; return; }
-            if (!fbSamen(f.concept[k]) && r.feedback && !confirm(`Alle feedback voor ${l.voornaam} wissen?`)) return;
+            if (!fbSamen(f.concept[k]) && r.feedback && !confirm(`Alle feedback voor ${roepnaam(l)} wissen?`)) return;
             try { if (await bewaarEen(l, r)) { kaartMsg.textContent = 'Bewaard ✓'; const [a, b] = status(); stEl.className = 'fb-status ' + a; stEl.textContent = b; teller(); } } catch (e) { kaartMsg.textContent = e.message; }
           } }, '💾 Bewaar'), kaartMsg))));
   });

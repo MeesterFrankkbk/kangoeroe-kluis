@@ -87,18 +87,18 @@ function terugblikHTML(lijst, opties = {}) {
     const topA = Object.entries(telA).sort((x, y) => y[1] - x[1]).slice(0, 5);
     const ppInP = (normPaspoort(paspoort).reflecties || []).filter(r => inP(r.datum)).sort((x, y) => String(x.datum).localeCompare(String(y.datum)));
     const periodiek = opties.metPeriodiek ? ppInP : [];
-    const fbOpm = opties.metFeedback ? ppInP.map(r => (r.feedback?.tekst || '').trim()).filter(Boolean).join('\n\n') : '';
+    const fbOpm = opties.metFeedback ? ppInP.map(r => metNaam(r.feedback?.tekst, leerling).trim()).filter(Boolean).join('\n\n') : '';
     let h = `<section class="blad">
-      <header><span class="logo">🦘 Kangoeroe-Kluis</span><span class="kop-naam">${esc(leerling.voornaam)} ${esc(leerling.naam)}${leerling.klas ? ' · ' + esc(leerling.klas) : ''}</span><span class="titel">Terugblik</span></header>
+      <header><span class="logo">🦘 Kangoeroe-Kluis</span><span class="kop-naam">${esc(drukNaam(leerling))}${leerling.klas ? ' · ' + esc(leerling.klas) : ''}</span><span class="titel">Terugblik</span></header>
       <p class="periode"><b>Periode:</b> ${fd(van)} – ${fd(tot)}</p>
-      <p class="uitleg">Na het oefenen in de Kangoeroe-Kluis blikt ${esc(leerling.voornaam)} kort terug: hoe ging het, wat was moeilijk en wat deed ${esc(leerling.voornaam)} toen, wat is er bijgeleerd en wat neemt ${esc(leerling.voornaam)} mee naar de volgende stap. Dit overzicht bundelt die reflecties${opties.metMedailles ? ' en wat er in deze periode bereikt werd' : ''}.</p>`;
+      <p class="uitleg">Na het oefenen in de Kangoeroe-Kluis blikt ${esc(roepnaam(leerling))} kort terug: hoe ging het, wat was moeilijk en wat deed ${esc(roepnaam(leerling))} toen, wat is er bijgeleerd en wat neemt ${esc(roepnaam(leerling))} mee naar de volgende stap. Dit overzicht bundelt die reflecties${opties.metMedailles ? ' en wat er in deze periode bereikt werd' : ''}.</p>`;
     if (opties.metMedailles) h += `<div class="kader cijfers">
         <div><b>${c.opgaven}</b><span>opgaven gemaakt</span></div><div><b>${c.gelukt}</b><span>kluizen gekraakt</span></div>
         <div><b>${c.onderdelen}</b><span>onderdelen</span></div><div><b>${c.minuten}</b><span>minuten geoefend</span></div><div><b>${c.medailles}</b><span>nieuwe medailles</span></div></div>
       ${c.nieuw.length ? `<div class="nieuw"><b>Nieuw behaald:</b> ${c.nieuw.map(n => `<span class="nm">${esc(n.spel.icoon || '')} ${esc(n.spel.naam)} ${n.tot > n.van ? Array.from({ length: n.tot - n.van }, (_, i) => med(n.van + i + 1)).join('') : ''}${n.kroon ? ' ♛' : ''}</span>`).join(' ')}</div>` : ''}`;
     h += `<div class="kader samen">
         <div><b>Hoe voelde het?</b> ${SPELGEVOEL.map((g, i) => `<span class="gv">${g.ico} ${g.t.toLowerCase()}: <b>${telG[i]}</b></span>`).join('')}</div>
-        ${topA.length ? `<div><b>Zo pakte ${esc(leerling.voornaam)} moeilijke momenten aan:</b> ${topA.map(([k, n]) => `${esc(aanpakNaam(k))} (${n}×)`).join(' · ')}</div>` : ''}
+        ${topA.length ? `<div><b>Zo pakte ${esc(roepnaam(leerling))} moeilijke momenten aan:</b> ${topA.map(([k, n]) => `${esc(aanpakNaam(k))} (${n}×)`).join(' · ')}</div>` : ''}
       </div>`;
     if (!refl.length) h += `<p class="leeg">Geen korte reflecties in deze periode.</p>`;
     h += refl.map(r => `<div class="refl">
@@ -109,12 +109,12 @@ function terugblikHTML(lijst, opties = {}) {
         ${(r.volgende || []).length ? `<p><b>Volgende keer kies ik:</b> ${esc(r.volgende.map(volgendeNaam).join(' · '))}</p>` : ''}
         ${r.geleerd ? `<p><b>Wat heb ik (bij)geleerd?</b> ${esc(r.geleerd)}</p>` : ''}
         ${r.meenemen ? `<p><b>Wat neem ik mee?</b> ${esc(r.meenemen)}</p>` : ''}
-        ${r.reactie?.tekst && opties.metReactie !== false ? `<p class="reactie"><b>💬 Leerkracht:</b> ${esc(r.reactie.tekst)}</p>` : ''}
+        ${r.reactie?.tekst && opties.metReactie !== false ? `<p class="reactie"><b>💬 Leerkracht:</b> ${esc(metNaam(r.reactie.tekst, leerling))}</p>` : ''}
       </div>`).join('');
     if (periodiek.length) h += `<h3>Reflecties in het paspoort</h3>` + periodiek.map(r => `<div class="refl">
         <div class="r-kop"><b>${esc(PERIODES[r.periode] || '')} · ${esc(r.schooljaar)}</b><span class="r-dat">${fk(r.datum)}</span><span class="r-gv">${r.motivatie ? 'motivatie ' + GEVOEL[r.motivatie - 1] : ''}</span></div>
         ${REFLECTIEVRAGEN.filter(([k]) => r[k]).map(([k, l]) => `<p><b>${esc(l)}</b> ${esc(r[k])}</p>`).join('')}
-        ${r.feedback?.tekst && !fbOpm ? `<p class="reactie"><b>💬 Leerkracht:</b> ${esc(r.feedback.tekst)}</p>` : ''}</div>`).join('');
+        ${r.feedback?.tekst && !fbOpm ? `<p class="reactie"><b>💬 Leerkracht:</b> ${esc(metNaam(r.feedback.tekst, leerling))}</p>` : ''}</div>`).join('');
     h += `<div class="slot"><div class="kader"><b>Opmerking van de leerkracht</b>${fbOpm ? `<div class="fbtekst">${esc(fbOpm)}</div>${lijnen(1)}` : lijnen(3)}</div>
         <div class="kader"><b>Reactie van de ouders</b>${lijnen(3)}</div>
         <div class="handtekening"><span>Handtekening leerkracht: ……………………</span><span>Handtekening ouder: ……………………</span></div></div>

@@ -1008,3 +1008,4 @@ body.live .knoppenrij { justify-content: center; }
 .fb-status.groen { background: #e2f5e8; color: #1d6b35; } .fb-status.oranje { background: #fdeedd; color: #a3530b; } .fb-status.geel { background: #fff4c2; color: #7a5b00; } .fb-status.grijs { background: #eee; color: #777; }
 .fb-balk { position: sticky; bottom: 0; background: var(--papier); padding: .7rem 0; display: flex; gap: .8rem; align-items: center; border-top: 1.5px solid var(--lijn); margin-top: 1rem; z-index: 5; }
 .fb-tekst { white-space: pre-line; }
+.fb-andere { font-size: .88rem; color: #555; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .2rem; } .fb-kaart.leeg:has(.fb-andere button) { opacity: 1; }

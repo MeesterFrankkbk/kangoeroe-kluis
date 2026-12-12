@@ -62,6 +62,8 @@ Leerkrachtenscherm → 💭 Reflecties → **🛂 Reflecties in het paspoort · 
 - **Per leerling:** typ zelf of kies een zin bij "＋ zin kiezen…" en klik op 💾 Bewaar (of onderaan op "Bewaar alle wijzigingen").
 - **Voor meerdere leerlingen tegelijk:** vink leerlingen aan (of "alle ingevulde" / "wie nog geen feedback heeft"), klik op zinnen of typ er zelf, en klik op "Toevoegen … en bewaren". Wat er al stond, blijft staan; dezelfde zin komt er nooit dubbel bij. {naam} wordt de voornaam van elke leerling.
 - Met "＋ eigen zin" bewaar je je eigen standaardzinnen (op deze computer).
+- {naam} mag je overal typen: in het paspoort en op de afdrukken wordt het de voornaam. Een naamveld met alleen cijfers (bv. 5841) wordt op de afdrukken weggelaten.
+- Zie je een leerling grijs met "geen reflectie voor Periode 1"? Dan staat er vaak een knop bij: de leerling koos bij het invullen een andere periode. Klik op "→ toon". Met 🔎 zoek je snel een leerling.
 - Klik op "↻ Nieuwe reflecties ophalen" wanneer leerlingen net hun reflectie invulden.
 - De leerling ziet de feedback meteen in het paspoort; ze staat ook op het afgedrukte paspoort. Op de **Terugblik** (💭 Reflecties → Korte reflecties na een spel → Periodiek overzicht afdrukken) komt ze automatisch bij "Opmerking van de leerkracht", als de reflectie in de gekozen periode valt (vinkje "met mijn feedback"). Eerdere feedback blijft bewaard (als "andere opmerking").
 

@@ -226,3 +226,10 @@ function splitsZinnen(tekst) {
 }
 
 if (typeof module !== 'undefined') module.exports = { U, NIVEAUS, SPELLEN };
+
+/* Namen netjes tonen op afdrukken en in feedback: een veld dat alleen uit cijfers bestaat (bv. een nummer) wordt overgeslagen.
+   Er wordt niets aan de opgeslagen gegevens veranderd; dit gebeurt alleen bij het tonen. */
+const naamIsNummer = s => /^\s*\d+\s*$/.test(String(s ?? ''));
+function roepnaam(l) { const v = String(l?.voornaam || '').trim(), n = String(l?.naam || '').trim(); if (v && !naamIsNummer(v)) return v; if (n && !naamIsNummer(n)) return n; return v || n; }
+function drukNaam(l) { const d = [l?.voornaam, l?.naam].map(x => String(x || '').trim()).filter(x => x && !naamIsNummer(x)); return d.length ? d.join(' ') : [l?.voornaam, l?.naam].filter(Boolean).join(' '); }
+const metNaam = (tekst, l) => String(tekst ?? '').replace(/\{\s*naam\s*\}/gi, roepnaam(l));

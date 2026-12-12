@@ -636,7 +636,7 @@ async function toonPaspoort() {
     if (oud.length) inhoud.append(el('h2', { style: 'margin-top:1.5rem' }, 'Mijn reflecties'), el('div', { class: 'pp-reflecties' }, oud.map(x => el('div', { class: 'pp-reflectie' },
       el('div', { class: 'pp-r-kop' }, el('b', {}, `${PERIODES[x.periode]} · ${x.schooljaar}`), el('span', {}, x.motivatie ? GEVOEL[x.motivatie - 1] : ''), el('button', { class: 'knop klein tweede', onclick: () => { S.ppBewerk = JSON.parse(JSON.stringify(x)); toonPaspoort(); scrollTo(0, 0); } }, 'Aanpassen')),
       REFLECTIEVRAGEN.filter(([k]) => x[k]).map(([k, l]) => el('p', {}, el('b', {}, l + ' '), x[k])),
-      x.feedback ? el('div', { class: 'pp-feedback' }, el('b', {}, '💬 Feedback van je leerkracht: '), el('div', { class: 'fb-tekst' }, x.feedback.tekst)) : null))));
+      x.feedback ? el('div', { class: 'pp-feedback' }, el('b', {}, '💬 Feedback van je leerkracht: '), el('div', { class: 'fb-tekst' }, metNaam(x.feedback.tekst, S.wie))) : null))));
     /* korte reflecties na een spel */
     const kort = S.srefs.filter(x => !x.overgeslagen).sort((a, b) => b.datum.localeCompare(a.datum));
     inhoud.append(el('h2', { style: 'margin-top:1.5rem' }, '💭 Mijn korte reflecties na een spel'),
@@ -666,7 +666,7 @@ function srefKaart(x) {
     (x.volgende || []).length ? el('p', {}, el('b', {}, 'Volgende keer kies ik: '), x.volgende.map(volgendeNaam).join(' · ')) : null,
     x.geleerd ? el('p', {}, el('b', {}, 'Wat heb ik geleerd? '), x.geleerd) : null,
     x.meenemen ? el('p', {}, el('b', {}, 'Wat neem ik mee? '), x.meenemen) : null,
-    x.reactie?.tekst ? el('div', { class: 'pp-feedback' }, el('b', {}, '💬 Je leerkracht: '), x.reactie.tekst) : null);
+    x.reactie?.tekst ? el('div', { class: 'pp-feedback' }, el('b', {}, '💬 Je leerkracht: '), metNaam(x.reactie.tekst, S.wie)) : null);
 }
 
 window.addEventListener('online', () => { verstuurWachtrij(); verstuurSrefs(); });

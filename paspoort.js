@@ -75,7 +75,7 @@ function paspoortHTML(lijst, opties = {}) {
     const jaren = blanco ? [null, null, null] : paspoortJaren(p, resultaten);
     const groei = blanco ? [] : groeiVan(resultaten, jaren);
     const gj = blanco ? null : groeiVan(resultaten, [sj])[0];
-    const naam = blanco ? '' : `${esc(leerling.voornaam)} ${esc(leerling.naam)}`;
+    const naam = blanco ? '' : esc(drukNaam(leerling));
     const kop = titel => `<header><span class="logo">🦘 Kangoeroe-paspoort</span><span class="kop-naam">${naam || 'Naam: …………………………………'}</span><span class="titel">${titel}</span></header>`;
     let h = '';
     /* 1. Voorblad: voor 3 schooljaren */
@@ -119,7 +119,7 @@ function paspoortHTML(lijst, opties = {}) {
           <div><b>Hoeveel uitdaging voelde ik?</b><div class="thermo">${['te makkelijk', 'makkelijk', 'precies goed', 'pittig', 'te moeilijk'].map((t, i) => `<span class="${r?.uitdaging === i + 1 ? 'aan' : ''}">${t}</span>`).join('')}</div></div>
         </div>
         ${REFLECTIEVRAGEN.map(([k, l]) => `<div class="vraag"><b>${l}</b>${lijnen(r?.[k], k === 'doel' ? 2 : 3)}</div>`).join('')}
-        <div class="feedback-p"><b>💬 Feedback van mijn leerkracht</b>${lijnen(r?.feedback?.tekst, 3)}</div>
+        <div class="feedback-p"><b>💬 Feedback van mijn leerkracht</b>${lijnen(r?.feedback?.tekst ? metNaam(r.feedback.tekst, leerling) : '', 3)}</div>
         <div class="handtekening"><span>Datum: ${r ? new Date(r.datum).toLocaleDateString('nl-BE') : '………………'}</span><span>Handtekening leerling: ……………………</span><span>Leerkracht: ……………………</span></div>
       </section>`;
     }
