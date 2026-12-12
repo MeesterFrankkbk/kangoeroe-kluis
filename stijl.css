@@ -1009,3 +1009,4 @@ body.live .knoppenrij { justify-content: center; }
 .fb-balk { position: sticky; bottom: 0; background: var(--papier); padding: .7rem 0; display: flex; gap: .8rem; align-items: center; border-top: 1.5px solid var(--lijn); margin-top: 1rem; z-index: 5; }
 .fb-tekst { white-space: pre-line; }
 .fb-andere { font-size: .88rem; color: #555; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .2rem; } .fb-kaart.leeg:has(.fb-andere button) { opacity: 1; }
+.lk-sref.niet-afdrukken { opacity: .7; border-style: dashed; } .lk-sref.niet-afdrukken .pp-r-kop::after { content: '🚫🖨 niet op de Terugblik'; font-size: .78rem; color: #8a4b00; background: #fdeedd; border-radius: 999px; padding: .1rem .5rem; }

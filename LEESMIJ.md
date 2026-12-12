@@ -162,6 +162,9 @@ Instellen doe je bij **Eigen inhoud → 💭 Korte reflectie na een spel**:
 
 De reflecties worden apart bewaard. "Oefenresultaten wissen" wist ze niet.
 
+
+**Niet afdrukken op de Terugblik:** zet dit vinkje bij een korte reflectie die je niet op het rapport voor de ouders wilt (een grapje, een onaf antwoord). De reflectie blijft bewaard en de leerling ziet ze nog; ze komt alleen niet op de Terugblik. Uitvinken zet ze terug. Verwijderen kan bewust niet.
+
 ## Wiskunde-uitdagingen
 Bij **Rekenen → Wiskunde-uitdagingen** maken de leerlingen meerkeuzevragen (A–E). Elke vraag is een prent, met per vraag hulp in stapjes.
 - Brons, zilver en goud: telkens een derde van de reeks.

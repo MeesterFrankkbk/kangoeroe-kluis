@@ -734,7 +734,7 @@ function ingebouwdBlok() {
 const alleSrefs = () => S.srefs || {};
 function lkSrefKaart(l, r, opties = {}) {
   const g = r.gevoel ? SPELGEVOEL[r.gevoel - 1] : null;
-  const kaart = el('div', { class: 'pp-reflectie lk-sref' + (r.besproken ? ' besproken' : '') + (r.overgeslagen ? ' overgeslagen' : '') });
+  const kaart = el('div', { class: 'pp-reflectie lk-sref' + (r.besproken ? ' besproken' : '') + (r.overgeslagen ? ' overgeslagen' : '') + (r.nietAfdrukken ? ' niet-afdrukken' : '') });
   const kop = el('div', { class: 'pp-r-kop' },
     opties.metNaam ? el('b', { class: 'klik-naam', onclick: () => { S.detail = l.id; teken(); scrollTo(0, 0); } }, `${l.voornaam} ${l.naam}`) : null,
     el('b', {}, `${spelIcoVan(r.spel)} ${spelNaamVan(r.spel)}`), r.themaNaam ? el('span', { class: 'stil' }, r.themaNaam) : null,
@@ -751,14 +751,18 @@ function lkSrefKaart(l, r, opties = {}) {
   const vink = el('input', { type: 'checkbox', checked: !!r.besproken });
   const m = el('span', { class: 'stil' });
   const bewaar = async (wat) => {
-    try { const d = await api('lk-sref', { id: l.id, srefId: r.id, ...wat }); Object.assign(r, { reactie: d.sref.reactie, besproken: d.sref.besproken }); if (!d.sref.reactie) delete r.reactie; if (!d.sref.besproken) delete r.besproken;
-      kaart.classList.toggle('besproken', !!r.besproken); m.textContent = 'Bewaard ✓'; }
+    try { const d = await api('lk-sref', { id: l.id, srefId: r.id, ...wat }); Object.assign(r, { reactie: d.sref.reactie, besproken: d.sref.besproken, nietAfdrukken: d.sref.nietAfdrukken }); if (!d.sref.reactie) delete r.reactie; if (!d.sref.besproken) delete r.besproken; if (!d.sref.nietAfdrukken) delete r.nietAfdrukken;
+      if ('nietAfdrukken' in wat && !!r.nietAfdrukken !== wat.nietAfdrukken) throw new Error('⚠ De server kent deze keuze nog niet. Upload ook de map netlify (api.mjs) naar GitHub.');
+      kaart.classList.toggle('besproken', !!r.besproken); kaart.classList.toggle('niet-afdrukken', !!r.nietAfdrukken); m.textContent = 'Bewaard ✓'; }
     catch (e) { m.textContent = e.message; }
   };
   vink.addEventListener('change', () => bewaar({ besproken: vink.checked }));
+  const nietDruk = el('input', { type: 'checkbox', checked: !!r.nietAfdrukken });
+  nietDruk.addEventListener('change', () => bewaar({ nietAfdrukken: nietDruk.checked }));
   kaart.append(el('div', { class: 'pp-feedback lk-sref-acties' }, t, el('div', { class: 'knoppenrij' },
     el('button', { class: 'knop klein', onclick: () => bewaar({ reactie: t.value }) }, '💬 Bewaar reactie'),
-    el('label', { class: 'vink' }, vink, ' besproken in een gesprek'), m)));
+    el('label', { class: 'vink' }, vink, ' besproken in een gesprek'),
+    el('label', { class: 'vink', title: 'De reflectie blijft bewaard en zichtbaar voor de leerling, maar komt niet op de afgedrukte Terugblik.' }, nietDruk, ' niet afdrukken op de Terugblik'), m)));
   return kaart;
 }
 function srefBlok(l) {
@@ -806,13 +810,13 @@ function srefTab() {
   const metMed = el('input', { type: 'checkbox', checked: true }), metPp = el('input', { type: 'checkbox', checked: true }), metRe = el('input', { type: 'checkbox', checked: true }), metFb = el('input', { type: 'checkbox', checked: true }), alleenMet = el('input', { type: 'checkbox', checked: true });
   const wie = () => (f.leerling ? ll.filter(l => l.id === f.leerling) : ll);
   wrap.append(el('div', { class: 'blok', style: 'margin-top:1.2rem' }, el('h3', {}, '🖨 Periodiek overzicht afdrukken (voor het coachgesprek of voor de ouders)'),
-    el('p', { class: 'stil' }, `Eén blad per leerling met de reflecties van ${lokaalDatum(f.van).toLocaleDateString('nl-BE')} tot ${lokaalDatum(f.tot).toLocaleDateString('nl-BE')}, een korte samenvatting en ruimte voor een opmerking en de handtekening van de ouders. Overgeslagen reflecties komen er niet op.`),
+    el('p', { class: 'stil' }, `Eén blad per leerling met de reflecties van ${lokaalDatum(f.van).toLocaleDateString('nl-BE')} tot ${lokaalDatum(f.tot).toLocaleDateString('nl-BE')}, een korte samenvatting en ruimte voor een opmerking en de handtekening van de ouders. Overgeslagen reflecties en reflecties met "niet afdrukken op de Terugblik" komen er niet op.`),
     el('div', { class: 'rij-acties' },
       el('label', { class: 'vink' }, metMed, ' met oefentijd en nieuwe medailles'), el('label', { class: 'vink' }, metPp, ' met de reflecties uit het paspoort'),
       el('label', { class: 'vink' }, metRe, ' met mijn reacties'), el('label', { class: 'vink' }, metFb, ' met mijn feedback (sterktes en groeipunten) bij "Opmerking van de leerkracht"'), f.leerling ? null : el('label', { class: 'vink' }, alleenMet, ' alleen leerlingen met reflecties')),
     el('div', { class: 'rij-acties' }, el('button', { class: 'knop', onclick: () => {
       let lijst = wie().map(l => ({ leerling: l, srefs: alleSrefs()[l.id] || [], resultaten: S.data.resultaten[l.id] || [], paspoort: S.paspoorten?.[l.id] }));
-      if (!f.leerling && alleenMet.checked) lijst = lijst.filter(x => x.srefs.some(r => inP(r) && !r.overgeslagen) || (x.paspoort?.reflecties || []).some(r => inP(r) && (r.feedback || metPp.checked)));
+      if (!f.leerling && alleenMet.checked) lijst = lijst.filter(x => x.srefs.some(r => inP(r) && !r.overgeslagen && !r.nietAfdrukken) || (x.paspoort?.reflecties || []).some(r => inP(r) && (r.feedback || metPp.checked)));
       if (!lijst.length) { alert('Geen leerlingen met reflecties in deze periode.'); return; }
       drukTerugblik(lijst, { van: f.van, tot: f.tot, metMedailles: metMed.checked, metPeriodiek: metPp.checked, metReactie: metRe.checked, metFeedback: metFb.checked });
     } }, f.leerling ? `🖨 Terugblik van ${namen[f.leerling]?.voornaam || ''}` : `🖨 Terugblik van ${S.klas ? 'klas ' + S.klas : 'alle leerlingen'}`))));

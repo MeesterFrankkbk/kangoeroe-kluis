@@ -80,7 +80,7 @@ function terugblikHTML(lijst, opties = {}) {
   const lijnen = n => '<div class="lijn"></div>'.repeat(n);
   const med = n => `<span class="m m${n}">${'BZGPD'[n - 1]}</span>`;
   const paginas = lijst.map(({ leerling, srefs = [], resultaten = [], paspoort }) => {
-    const refl = srefs.filter(r => inP(r.datum) && !r.overgeslagen).sort((x, y) => x.datum.localeCompare(y.datum));
+    const refl = srefs.filter(r => inP(r.datum) && !r.overgeslagen && !r.nietAfdrukken).sort((x, y) => x.datum.localeCompare(y.datum));
     const c = periodeCijfers(resultaten, van, tot);
     const telG = [0, 1, 2].map(i => refl.filter(r => r.gevoel === i + 1).length);
     const telA = {}; refl.forEach(r => (r.aanpak || []).forEach(k => telA[k] = (telA[k] || 0) + 1));
