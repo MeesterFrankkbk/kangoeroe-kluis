@@ -258,6 +258,7 @@ export default async (req) => {
       const r = lijstR.find(x => x.id === body.srefId); if (!r) return json({ fout: 'Reflectie niet gevonden.' }, 404);
       if (typeof body.reactie === 'string') { if (body.reactie.trim()) r.reactie = { tekst: body.reactie.trim().slice(0, 1500), datum: new Date().toISOString() }; else delete r.reactie; }
       if (typeof body.besproken === 'boolean') { if (body.besproken) r.besproken = new Date().toISOString(); else delete r.besproken; }
+      if (typeof body.nietAfdrukken === 'boolean') { if (body.nietAfdrukken) r.nietAfdrukken = true; else delete r.nietAfdrukken; }
       await store.setJSON(key, lijstR);
       return json({ ok: true, sref: r });
     }
